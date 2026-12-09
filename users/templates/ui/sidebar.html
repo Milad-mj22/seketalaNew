@@ -1,0 +1,53 @@
+{% load static %}
+<aside class="ui-sidebar" id="primary-sidebar" data-nav-sidebar aria-label="منوی اصلی">
+  <div class="ui-sidebar-heading">
+    <a class="ui-brand" href="{% url 'users-home' %}">
+      <img src="{% static 'icons/logo.svg' %}" alt="" width="44" height="44">
+      <span>سکه طلا</span>
+    </a>
+    <button class="ui-sidebar-close" type="button" data-nav-close aria-label="بستن منو">
+      <i class="fas fa-times" aria-hidden="true"></i>
+    </button>
+  </div>
+  <nav aria-label="منوی اصلی">
+    <ul class="ui-nav-list">
+      {% for item in menu_items %}
+        {% with children=item.submenus.all %}
+          <li class="ui-nav-item">
+            {% if not children or item.url and item.url != '#' %}
+              <a class="ui-nav-link{% if children %} ui-nav-parent{% endif %}" href="{{ item.url }}"{% if request.path == item.url %} aria-current="page"{% endif %}>
+                {% if item.icon %}<i class="{{ item.icon }}" aria-hidden="true"></i>{% endif %}
+                <span>{{ item.title }}</span>
+              </a>
+            {% endif %}
+            {% if children %}
+              <details class="ui-nav-disclosure">
+                {% if item.url and item.url != '#' %}
+                  <summary class="ui-nav-chevron-only" aria-label="زیرمنوی {{ item.title }}">
+                    <i class="fas fa-chevron-down ui-nav-chevron" aria-hidden="true"></i>
+                  </summary>
+                {% else %}
+                  <summary class="ui-nav-link">
+                    {% if item.icon %}<i class="{{ item.icon }}" aria-hidden="true"></i>{% endif %}
+                    <span>{{ item.title }}</span>
+                    <i class="fas fa-chevron-down ui-nav-chevron" aria-hidden="true"></i>
+                  </summary>
+                {% endif %}
+                <ul class="ui-nav-children">
+                  {% for sub in children %}
+                    <li>
+                      <a class="ui-nav-link" href="{{ sub.url }}"{% if request.path == sub.url %} aria-current="page"{% endif %}>
+                        {% if sub.icon %}<i class="{{ sub.icon }}" aria-hidden="true"></i>{% endif %}
+                        <span>{{ sub.title }}</span>
+                      </a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </details>
+            {% endif %}
+          </li>
+        {% endwith %}
+      {% endfor %}
+    </ul>
+  </nav>
+</aside>

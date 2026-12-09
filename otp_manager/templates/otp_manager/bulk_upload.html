@@ -1,4 +1,5 @@
 {% extends "otp_manager/bulk_base.html" %}
+{% load custom_filters %}
 
 {% block bulk_content %}
 <section class="bulk-panel">
@@ -26,7 +27,7 @@
           {% for item in history %}
             <tr>
               <td>{{ item.filename }}</td>
-              <td>{{ item.created_at|date:"Y/m/d H:i" }}</td>
+              <td>{{ item.created_at|jalali_ui_date:"%Y/%m/%d %H:%M" }}</td>
               <td>{{ item.eligible }}</td>
               <td><a href="{% url 'bulk_sms_detail' item.pk %}">{% if item.confirmed_at %}گزارش ارسال{% else %}ادامهٔ بررسی{% endif %}</a></td>
             </tr>

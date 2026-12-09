@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#faf8f3">
 <title>Dorsa</title>
 <meta name="description" content="رستوران فست‌فود سکه طلا - سفارش آنلاین با تحویل زیر ۲۰ دقیقه و کیفیت طلایی">
 
@@ -13,16 +13,16 @@
 
 <style>
   :root {
-    --black: #0b0b0c;
+    --black: var(--ui-ink);
     --black-soft: #161616;
     --black-card: #1c1b19;
-    --gold-matte: #b8902f;
-    --gold-bright: #f0c75e;
-    --gold-line: linear-gradient(135deg, #f7e199 0%, #d8ab3c 45%, #8c6a1b 100%);
-    --white: #ffffff;
-    --cream: #faf7f0;
+    --gold-matte: var(--ui-gold);
+    --gold-bright: var(--ui-gold-light);
+    --gold-line: linear-gradient(135deg, var(--ui-tonal), var(--ui-gold-light));
+    --white: var(--ui-surface);
+    --cream: var(--ui-bg);
     --text-muted: #9a958a;
-    --text-muted-dark: #6b6660;
+    --text-muted-dark: var(--ui-muted);
     --radius-lg: 28px;
     --radius-md: 18px;
     --radius-sm: 10px;
@@ -435,12 +435,8 @@
   }
 
   /* ========== Benefits ========== */
-  .benefits {
-    background: var(--black);
-    color: var(--white);
-  }
-  .benefits .section-head p {
-    color: var(--text-muted);
+  .benefits { background: var(--ui-surface-alt); color: var(--ui-ink); }
+  .benefits .section-head p { color: var(--ui-muted);
   }
   .benefit-grid {
     display: grid;
@@ -448,8 +444,8 @@
     gap: 28px;
   }
   .benefit-card {
-    background: var(--black-card);
-    border: 1px solid rgba(255, 255, 255, .07);
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-line);
     border-radius: var(--radius-lg);
     padding: 38px 30px;
     transition: transform .35s var(--ease), border-color .35s var(--ease), background .35s var(--ease);
@@ -457,7 +453,7 @@
   .benefit-card:hover {
     transform: translateY(-8px);
     border-color: rgba(240, 199, 94, .45);
-    background: #211f1a;
+    background: var(--ui-surface-alt);
   }
   .benefit-icon {
     width: 58px;
@@ -479,8 +475,7 @@
     font-weight: 700;
     margin-bottom: 10px;
   }
-  .benefit-card p {
-    color: var(--text-muted);
+  .benefit-card p { color: var(--ui-muted);
     font-size: .95rem;
   }
 
@@ -555,12 +550,8 @@
   }
 
   /* ========== Testimonials ========== */
-  .testimonials {
-    background: var(--black);
-    color: var(--white);
-  }
-  .testimonials .section-head p {
-    color: var(--text-muted);
+  .testimonials { background: var(--ui-surface-alt); color: var(--ui-ink); }
+  .testimonials .section-head p { color: var(--ui-muted);
   }
   .testi-grid {
     display: grid;
@@ -568,8 +559,8 @@
     gap: 24px;
   }
   .testi-card {
-    background: var(--black-card);
-    border: 1px solid rgba(255, 255, 255, .07);
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-line);
     border-radius: var(--radius-lg);
     padding: 32px 28px;
   }
@@ -580,7 +571,7 @@
     letter-spacing: 3px;
   }
   .testi-card p {
-    color: #cfc9bd;
+    color: var(--ui-muted);
     font-size: .98rem;
     margin-bottom: 22px;
   }
@@ -607,13 +598,11 @@
   }
   .testi-user span {
     font-size: .8rem;
-    color: var(--text-muted);
+    color: var(--ui-muted);
   }
 
   /* ========== Footer ========== */
-  .site-footer {
-    background: #080808;
-    color: var(--text-muted);
+  .site-footer { background: var(--ui-surface-alt); color: var(--ui-muted);
     padding: 80px 0 28px;
   }
   .footer-grid {
@@ -623,16 +612,14 @@
     padding-bottom: 50px;
     border-bottom: 1px solid rgba(255, 255, 255, .08);
   }
-  .footer-brand .logo {
-    color: var(--white);
+  .footer-brand .logo { color: var(--ui-ink);
     margin-bottom: 16px;
   }
   .footer-brand p {
     font-size: .92rem;
     max-width: 280px;
   }
-  .footer-col h5 {
-    color: var(--white);
+  .footer-col h5 { color: var(--ui-ink);
     font-size: .98rem;
     font-weight: 700;
     margin-bottom: 18px;
@@ -1262,6 +1249,7 @@
     border-radius: 4px;
   }
 </style>
+{% include "ui/assets.html" %}
 </head>
 <body>
 

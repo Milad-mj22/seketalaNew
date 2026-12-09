@@ -10,7 +10,7 @@
   <style>
     body {
       font-family: "IRANSans", "Vazirmatn", system-ui, sans-serif;
-      background: radial-gradient(circle at top, #e0f2fe, #e5e7eb, #e5f3c2);
+      background: var(--ui-brand-gradient);
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -36,7 +36,7 @@
       width: 64px;
       height: 64px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #4f46e5, #22c55e);
+      background: var(--ui-action-gradient);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -51,13 +51,13 @@
       font-weight: 700;
       text-align: center;
       margin-bottom: 4px;
-      color: #111827;
+      color: var(--ui-ink);
     }
 
     .auth-subtitle {
       font-size: 0.9rem;
       text-align: center;
-      color: #6b7280;
+      color: var(--ui-muted);
       margin-bottom: 16px;
     }
 
@@ -69,7 +69,7 @@
     }
 
     .form-control:focus {
-      border-color: #4f46e5;
+      border-color: var(--ui-primary);
       box-shadow: 0 0 0 0.15rem rgba(79, 70, 229, 0.25);
     }
 
@@ -82,14 +82,14 @@
       transform: translateY(-50%);
       cursor: pointer;
       font-size: 0.85rem;
-      color: #6b7280;
+      color: var(--ui-muted);
       user-select: none;
     }
 
-    .toggle-password:hover { color: #4f46e5; }
+    .toggle-password:hover { color: var(--ui-primary); }
 
     .btn-primary {
-      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      background: var(--ui-action-gradient);
       border: none;
       border-radius: 999px;
       font-weight: 600;
@@ -99,7 +99,7 @@
     }
 
     .btn-primary:hover {
-      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      background: var(--ui-primary-hover);
       box-shadow: 0 10px 22px rgba(79, 70, 229, 0.55);
     }
 
@@ -119,9 +119,10 @@
       margin-top: 10px;
       font-size: 0.8rem;
       text-align: center;
-      color: #9ca3af;
+      color: var(--ui-muted);
     }
   </style>
+{% include "ui/assets.html" %}
 </head>
 <body>
 

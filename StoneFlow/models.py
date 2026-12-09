@@ -305,6 +305,9 @@ class PreInvoice(models.Model):
     note = models.TextField(blank=True, null=True, verbose_name="توضیحات")
     is_sell = models.BooleanField(default=False)
 
+    class Meta:
+        indexes = [models.Index(fields=['created_at'], name='preinvoice_created_at_idx')]
+
     def __str__(self):
         return f"پیش‌فاکتور {self.id} - {self.customer.first_name}"
 
@@ -320,4 +323,3 @@ class PreInvoiceItem(models.Model):
 
     def __str__(self):
         return f"آیتم {self.coop.material.name} برای {self.pre_invoice}"
-    

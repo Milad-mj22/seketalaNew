@@ -1,17 +1,23 @@
-import json
 from django.shortcuts import render
 from django.db.models import Count
 from django.contrib.auth.models import User
+from django.contrib.auth.decorators import login_required
 from django.utils.timezone import now, timedelta
+from django.views.decorators.cache import never_cache
 
-from StoneFlow.models import PreInvoice
 from users.models import BuyerActivity
-# Create your views here.
+from .overview import overview_context
+from .sales import sales_context
+from .sales_views import can_view_sales_contacts
 
+
+@login_required
+@never_cache
 def mian_dashboard(request):
-
-    return render(request, 'dashboard.html')
-
+    context = overview_context(request.GET.get('days'), request.user.pk)
+    context['sales'] = sales_context(request.GET.get('sales_period'))
+    context['show_sales_contacts'] = can_view_sales_contacts(request.user)
+    return render(request, 'dashboard.html', context)
 
 
 
@@ -132,8 +138,8 @@ def preinvoice_ration_sell_user_report(request):
 
     context = {
         'user_report':user_report,
-        "usernames": json.dumps(usernames),
-        "sell_ratios": json.dumps(sell_ratios),
-        "sell_price_ratios": json.dumps(sell_price_ratios),
+        "usernames": usernames,
+        "sell_ratios": sell_ratios,
+        "sell_price_ratios": sell_price_ratios,
     }
     return render(request, 'preinvoice_ratio_sell.html', context)

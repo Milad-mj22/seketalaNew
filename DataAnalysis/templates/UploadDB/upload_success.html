@@ -1,4 +1,10 @@
 
-<h2>✅ Upload Successful!</h2>
-<p>{{ count }} records imported successfully.</p>
-<a href="{% url 'upload_db' %}">Upload another</a>
+{% extends "users/base.html" %}
+{% block title %}ورود داده تکمیل شد{% endblock %}
+{% block content %}
+<section class="card ui-result-panel">
+    <h1 class="h4">ورود داده تکمیل شد</h1>
+    <p class="alert alert-success" role="status">{{ count }} رکورد با موفقیت وارد شد.</p>
+    <div><a class="btn btn-primary" href="{% url 'upload_db' %}">بارگذاری فایل دیگر</a></div>
+</section>
+{% endblock %}

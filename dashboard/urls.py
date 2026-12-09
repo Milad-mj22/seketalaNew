@@ -3,6 +3,7 @@ from django.conf.urls.static import static
 from django.urls import path
 
 from dashboard.views import dashboard_employ_activity, mian_dashboard, preinvoice_ration_sell_user_report, preinvoice_user_report
+from dashboard.sales_views import sales_ranking_view
 
 
 
@@ -10,6 +11,7 @@ urlpatterns = [
 
 
     path('', mian_dashboard, name='mian_dashboard'),
+    path('sales/<slug:slug>/', sales_ranking_view, name='dashboard_sales_ranking'),
     path('dashboard_employ_activity/', dashboard_employ_activity, name='dashboard_employ_activity'),
     path('dashboard_preinvoice/', preinvoice_user_report, name='preinvoice_user_report'),
     path('dashboard_ratio_sell_preinvoice/', preinvoice_ration_sell_user_report, name='preinvoice_ration_sell_user_report'),

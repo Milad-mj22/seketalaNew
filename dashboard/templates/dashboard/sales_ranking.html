@@ -1,0 +1,81 @@
+{% extends "users/base.html" %}
+{% load static humanize custom_filters %}
+{% block title %}{{ report.title }} | سکه طلا{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'dashboard/overview.css' %}">
+<div class="dashboard-overview">
+  <a href="{% url 'mian_dashboard' %}?days={{ days|urlencode }}&amp;sales_period={{ report.period }}#dashboard-sales">بازگشت به داشبورد فروش</a>
+  <header class="dashboard-header">
+    <div>
+      <h1>{{ report.title }}</h1>
+      {% if report.start %}<p class="dashboard-muted">از <bdi>{{ report.start|jalali_ui_date }}</bdi> تا <bdi>{{ report.end|jalali_ui_date }}</bdi></p>{% endif %}
+    </div>
+    <div class="dashboard-section-heading">
+      <nav class="dashboard-periods" aria-label="بازهٔ گزارش">
+        {% for value, label in report.options %}
+          <a href="?days={{ days|urlencode }}&amp;sales_period={{ value }}"{% if value == report.period %} aria-current="true"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <a class="btn btn-primary" href="?days={{ days|urlencode }}&amp;sales_period={{ report.period }}&amp;download=xlsx">دانلود کل فهرست اکسل</a>
+    </div>
+  </header>
+  <dl class="dashboard-metrics">
+    <div><dt>{% if report.products %}تعداد کالا{% else %}تعداد مشتری{% endif %}</dt><dd>{{ page.paginator.count|intcomma }}</dd></div>
+    {% if not report.products %}
+      <div><dt>تعداد سفارش این فهرست</dt><dd>{{ report.total_orders|intcomma }}</dd></div>
+      <div class="dashboard-value"><dt>جمع مبلغ فاکتورهای این فهرست</dt><dd>{{ report.total_amount|intcomma }} <small>ریال</small></dd></div>
+      <div><dt>مبلغ پس از تخفیف</dt><dd>{{ report.net_amount|intcomma }} <small>ریال</small></dd></div>
+    {% endif %}
+  </dl>
+  <section class="dashboard-card">
+    {% if slug == 'top-amount' or slug == 'low-amount' %}
+      <p class="dashboard-muted">ترتیب فهرست بر اساس جمع مبلغ ثبت‌شدهٔ فاکتورها پیش از تخفیف است.</p>
+    {% endif %}
+    {% if page %}
+      <p class="dashboard-muted">ردیف {{ page.start_index|intcomma }} تا {{ page.end_index|intcomma }} از {{ page.paginator.count|intcomma }}</p>
+      <div class="dashboard-table-wrap">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th scope="col">رتبه</th>
+              {% if report.products %}
+                <th scope="col">کالا</th><th scope="col">تعداد فروخته‌شده</th><th scope="col">تعداد سفارش</th>
+              {% else %}
+                <th scope="col">نام مشتری</th><th scope="col">شماره همراه</th><th scope="col">تعداد سفارش</th><th scope="col">جمع مبلغ (ریال)</th><th scope="col">پس از تخفیف (ریال)</th><th scope="col">آخرین خرید</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody>
+          {% for row in page %}
+            <tr>
+              <td>{{ page.start_index|add:forloop.counter0 }}</td>
+              {% if report.products %}
+                <td>{{ row.food_name }}</td><td>{{ row.units|intcomma }}</td><td>{{ row.orders|intcomma }}</td>
+              {% else %}
+                <td>{{ row.name|default:"نام ثبت نشده" }}</td><td><bdi>{{ row.phone }}</bdi></td><td>{{ row.orders|intcomma }}</td><td>{{ row.amount|intcomma }}</td><td>{{ row.net_amount|intcomma }}</td><td><bdi>{{ row.last_order|jalali_ui_date }}</bdi></td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if page.has_other_pages %}
+        <nav class="dashboard-sales-pagination" aria-label="صفحه‌بندی فهرست فروش">
+          {% if page.has_previous %}<a href="?days={{ days|urlencode }}&amp;sales_period={{ report.period }}&amp;page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+          <form method="get" class="dashboard-sales-page-form">
+            <input type="hidden" name="days" value="{{ days }}">
+            <input type="hidden" name="sales_period" value="{{ report.period }}">
+            <label for="sales-rank-page">صفحه</label>
+            <input id="sales-rank-page" type="number" name="page" min="1" max="{{ page.paginator.num_pages }}" value="{{ page.number }}" required>
+            <span>از {{ page.paginator.num_pages }}</span>
+            <button type="submit" class="btn btn-outline-primary">برو</button>
+          </form>
+          {% if page.has_next %}<a href="?days={{ days|urlencode }}&amp;sales_period={{ report.period }}&amp;page={{ page.next_page_number }}">بعدی</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="dashboard-muted">در این بازه ردیفی برای نمایش وجود ندارد.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

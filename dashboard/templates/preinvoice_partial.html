@@ -1,44 +1,34 @@
-{% load static %}
+{% extends "users/base.html" %}
 {% load humanize %}
-
-<head>
-    <meta charset="UTF-8" />
-    <title>گزارش پیش‌فاکتور کاربران</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet" />
+{% block title %}گزارش پیش‌فاکتور کاربران | سکه طلا{% endblock %}
+{% block content %}
     <style>
-        body {
-            background-color: #f8f9fa;
-            direction: rtl;
-            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-        }
-        .container {
+        .preinvoice-report {
             margin-top: 40px;
             margin-bottom: 40px;
         }
-        h1, h2 {
+        .preinvoice-report :is(h1, h2) {
             margin-bottom: 30px;
         }
-        .table thead {
-            background-color: #0d6efd;
+        .preinvoice-report .table thead {
+            background-color: var(--ui-primary);
             color: white;
         }
         .ratio-bar {
             height: 20px;
             border-radius: 10px;
-            background-color: #198754;
+            background-color: var(--ui-success);
             transition: width 0.5s ease;
         }
         .ratio-container {
-            background-color: #e9ecef;
+            background-color: var(--ui-surface-alt);
             border-radius: 10px;
             overflow: hidden;
         }
     </style>
-</head>
-<body>
-<hr>
+<a href="{% url 'mian_dashboard' %}">بازگشت به داشبورد</a>
 
-<div class="container">
+<div class="preinvoice-report">
     <h1 class="text-center">گزارش پیش‌فاکتور کاربران</h1>
 
     <h2>📊 خلاصه آمار کل کاربران</h2>
@@ -107,5 +97,4 @@
     </div>
 </div>
 
-<!-- پشتیبانی از فیلتر intcomma -->
-</body>
+{% endblock %}

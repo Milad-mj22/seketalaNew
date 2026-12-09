@@ -19,7 +19,7 @@ def menu_items_processor(request):
         items = user.profile.job_position.items.all()
 
         # To efficiently fetch related submenus of these items (assuming submenus is a related_name)
-        items = items.prefetch_related('submenus')
+        items = items.order_by('order', 'pk').prefetch_related('submenus')
 
 
 

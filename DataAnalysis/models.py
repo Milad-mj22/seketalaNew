@@ -41,6 +41,9 @@ class Invoice(models.Model):
     nonaghdi = models.CharField(max_length=20,null=True,blank=True)
     mandeh = models.CharField(max_length=20,null=True,blank=True)
 
+    class Meta:
+        indexes = [models.Index(fields=['created_at'], name='sales_invoice_created_idx')]
+
 
 
 

@@ -67,13 +67,20 @@ class RegisterForm(UserCreationForm):
 
 
 class LoginForm(AuthenticationForm):
+    error_messages = {
+        'invalid_login': 'نام کاربری یا رمز عبور درست نیست.',
+        'inactive': 'این حساب غیرفعال است.',
+    }
+
     username = forms.CharField(max_length=100,
                                required=True,
+                               error_messages={'required': 'نام کاربری را وارد کنید.'},
                                widget=forms.TextInput(attrs={'placeholder': 'نام کاربری',
                                                              'class': 'form-control',
                                                              }))
     password = forms.CharField(max_length=50,
                                required=True,
+                               error_messages={'required': 'رمز عبور را وارد کنید.'},
                                widget=forms.PasswordInput(attrs={'placeholder': 'رمز عبور',
                                                                  'class': 'form-control',
                                                                  'data-toggle': 'password',

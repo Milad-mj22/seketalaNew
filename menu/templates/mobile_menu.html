@@ -9,34 +9,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --cream: #FAF6EC;
-      --paper: #FFFFFF;
-      --ink: #2B2620;
-      --muted: #8A8171;
-      --hairline: #E9DFC4;
-      --gold: #B8892E;
-      --gold-deep: #8A6323;
-      --gold-soft: #F2E6C4;
+      --cream: var(--ui-bg);
+      --paper: var(--ui-surface);
+      --ink: var(--ui-ink);
+      --muted: var(--ui-muted);
+      --hairline: var(--ui-line);
+      --gold: var(--ui-gold);
+      --gold-deep: var(--ui-primary);
+      --gold-soft: var(--ui-tonal);
       --rust: #A24B33;
-      --bar-bg: #FFFFFF;
+      --bar-bg: var(--ui-surface);
       --shadow-color: rgba(60, 45, 15, 0.12);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --cream: #17130D;
-        --paper: #241E14;
-        --ink: #F3ECDD;
-        --muted: #B3A78D;
-        --hairline: #3A311F;
-        --gold: #D7AE5B;
-        --gold-deep: #E8C77D;
-        --gold-soft: #362B15;
-        --rust: #D9765A;
-        --bar-bg: #1D1810;
-        --shadow-color: rgba(0, 0, 0, 0.4);
-      }
-    }
+
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -646,6 +632,7 @@
       .menu-container { padding: 20px 24px 8px; }
     }
   </style>
+{% include "ui/assets.html" %}
 </head>
 <body>
 

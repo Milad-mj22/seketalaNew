@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 from io import BytesIO
 from unittest.mock import Mock, patch
 
@@ -55,6 +56,9 @@ class BulkSMSFlowTests(TestCase):
     @patch('otp_manager.service.requests.post')
     def test_preview_confirmation_batches_and_recipient_audit(self, post):
         batch = self.upload()
+        BulkSMS.objects.filter(pk=batch.pk).update(created_at=datetime(2024, 3, 20, 10, 30))
+        history = self.request('get', reverse('bulk_sms'))
+        self.assertContains(history, '1403/01/01 10:30')
         detail = reverse('bulk_sms_detail', args=[batch.pk])
         process = reverse('bulk_sms_process', args=[batch.pk])
         self.assertContains(self.request('get', detail), 'First')

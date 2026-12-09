@@ -192,7 +192,7 @@ function printDiv(divId) {
                                         <small class="text-muted">توسط {{ history.changed_by.profile.first_name }}</small>
                                     </div>
                                     <div>
-                                        <small class="text-muted"><i class="bi bi-calendar-event"></i> {{ history.changed_at|date:"Y-m-d H:i" }}</small>
+                                        <small class="text-muted"><i class="bi bi-calendar-event"></i> {{ history.changed_at|jalali_ui_date:"%Y-%m-%d %H:%M" }}</small>
                                     </div>
                                 </div>
                             </div>

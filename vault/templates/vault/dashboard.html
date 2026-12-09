@@ -1,4 +1,5 @@
 {% extends "users/base.html" %}
+{% load custom_filters %}
 {% block content %}
 
 <head>
@@ -73,7 +74,7 @@
               <td><a href="{% url 'vault:password_detail' e.pk %}">{{ e.title }}</a></td>
               <td>{{ e.get_category_display }}</td>
               <td>{{ e.system_address }}</td>
-              <td>{{ e.updated_at|date:"Y-m-d H:i" }}</td>
+              <td>{{ e.updated_at|jalali_ui_date:"%Y-%m-%d %H:%M" }}</td>
             </tr>
             {% empty %}
             <tr><td colspan="4" class="text-center text-muted">داده‌ای موجود نیست.</td></tr>

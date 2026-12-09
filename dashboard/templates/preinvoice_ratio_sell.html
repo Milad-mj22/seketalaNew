@@ -1,7 +1,9 @@
 
-<!-- بارگذاری CDN Chart.js -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<hr>
+{% extends "users/base.html" %}
+{% load static %}
+{% block title %}نرخ تبدیل کاربران | سکه طلا{% endblock %}
+{% block content %}
+<a href="{% url 'mian_dashboard' %}">بازگشت به داشبورد</a>
 
 <div class="container my-4">
     <h3 class="text-center mb-4">درصد تبدیل پیش‌فاکتورها به فروش</h3>
@@ -24,11 +26,15 @@
     </div>
 </div>
 
+<script src="{% static 'js/chart.js' %}"></script>
+{{ usernames|json_script:"conversion-usernames" }}
+{{ sell_ratios|json_script:"conversion-count-ratios" }}
+{{ sell_price_ratios|json_script:"conversion-value-ratios" }}
 <script>
 
-    const usernames = {{ usernames |safe }};
-    const sellRatios = {{ sell_ratios }};
-    const sellPriceRatios = {{ sell_price_ratios }};
+    const usernames = JSON.parse(document.getElementById('conversion-usernames').textContent);
+    const sellRatios = JSON.parse(document.getElementById('conversion-count-ratios').textContent);
+    const sellPriceRatios = JSON.parse(document.getElementById('conversion-value-ratios').textContent);
 
     // نمودار درصد تبدیل بر اساس تعداد
     new Chart(document.getElementById('countRatioChart').getContext('2d'), {
@@ -93,3 +99,4 @@
     });
 
 </script>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% load humanize custom_filters %}
+<section id="dashboard-sales" class="dashboard-sales" aria-labelledby="dashboard-sales-title">
+  <header class="dashboard-header">
+    <div>
+      <h2 id="dashboard-sales-title">فروش و رفتار خرید مشتریان</h2>
+      {% if sales.end %}
+        <p class="dashboard-muted">فاکتورهای فروش از <bdi>{{ sales.start|jalali_ui_date }}</bdi> تا <bdi>{{ sales.end|jalali_ui_date }}</bdi></p>
+        <p class="dashboard-muted">پایان بازه بر اساس آخرین فاکتور ثبت‌شده است.</p>
+      {% endif %}
+    </div>
+    <nav class="dashboard-periods" aria-label="بازهٔ فاکتورهای فروش">
+      {% for value, label in sales.options %}
+        <a href="?days={{ selected_period }}&amp;sales_period={{ value }}#dashboard-sales"{% if value == sales.period %} aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  {% if sales.order_count %}
+    <dl class="dashboard-metrics" aria-label="شاخص‌های فروش">
+      <div><dt>سفارش ثبت‌شده</dt><dd>{{ sales.order_count|intcomma }}</dd></div>
+      <div class="dashboard-value"><dt>جمع مبلغ فاکتورها</dt><dd>{{ sales.amount|intcomma }} <small>ریال</small></dd></div>
+      <div><dt>مبلغ پس از تخفیف</dt><dd>{{ sales.net_amount|intcomma }} <small>ریال</small></dd></div>
+      <div><dt>مشتری شناسایی‌شده</dt><dd>{{ sales.customer_count|intcomma }}</dd></div>
+      <div><dt>فقط یک خرید در بازه</dt><dd>{{ sales.single_count|intcomma }}</dd></div>
+      <div><dt>بیش از یک خرید در بازه</dt><dd>{{ sales.repeat_count|intcomma }}</dd></div>
+    </dl>
+    {% if sales.unknown_count %}
+      <p class="dashboard-muted">{{ sales.unknown_count|intcomma }} فاکتور بدون شمارهٔ همراه معتبر در جمع فروش محاسبه شده‌اند و در رتبه‌بندی مشتریان لحاظ نمی‌شوند.</p>
+    {% endif %}
+    <div class="dashboard-sales-grid">
+      {% for ranking in sales.customer_reports %}
+        {% include "dashboard/sales_customers.html" with title=ranking.title rows=ranking.rows slug=ranking.slug %}
+      {% endfor %}
+    </div>
+    <section class="dashboard-card">
+      <div class="dashboard-section-heading">
+        <h3>کالاهای پرفروش بر اساس تعداد</h3>
+        {% if show_sales_contacts %}<a href="{% url 'dashboard_sales_ranking' 'top-products' %}?days={{ selected_period }}&amp;sales_period={{ sales.period }}">مشاهدهٔ فهرست کامل</a>{% endif %}
+      </div>
+      {% if sales.products %}
+        <div class="dashboard-table-wrap">
+          <table class="dashboard-table">
+            <thead><tr><th scope="col">کالا</th><th scope="col">تعداد فروخته‌شده</th><th scope="col">تعداد سفارش</th></tr></thead>
+            <tbody>
+              {% for product in sales.products %}
+                <tr><td>{{ product.food_name }}</td><td>{{ product.units|intcomma }}</td><td>{{ product.orders|intcomma }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="dashboard-empty">برای سفارش‌های این بازه کالایی ثبت نشده است.</p>
+      {% endif %}
+    </section>
+  {% else %}
+    <p class="dashboard-card dashboard-muted">فاکتور فروشی برای نمایش وجود ندارد.</p>
+  {% endif %}
+</section>

@@ -1,4 +1,5 @@
 {% extends "users/base.html" %}
+{% load custom_filters %}
 {% block title %}صفحه اصلی{% endblock title %}
 {% block content %}
 {% load static %}
@@ -332,7 +333,7 @@ h1.page-title {
             نام کاربر : {{ order.author }}
          </div>
          <div class="card-info">
-           تاریخ بروزرسانی :  {{ order.updated_at }}
+           تاریخ بروزرسانی :  {{ order.updated_at|jalali_ui_date:"%Y/%m/%d %H:%M" }}
         </div>
           <div>
             <span class="color-range red"></span>

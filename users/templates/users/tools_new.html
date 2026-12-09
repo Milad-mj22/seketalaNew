@@ -4,12 +4,6 @@
 {% load static %}
 
 <style>
-  body {
-    font-family: 'B Nazanin';
-    direction: rtl;
-    background-color: #f5f5f5;
-  }
-
   .tools-wrapper {
     max-width: 900px;
     margin: 20px auto 40px;
@@ -20,7 +14,7 @@
   .tools-title {
     font-size: 1.8rem;
     font-weight: bold;
-    color: #111827;
+    color: var(--ui-ink);
     margin-bottom: 10px;
   }
 
@@ -40,17 +34,17 @@
     width: 100%;
     padding: 8px 12px;
     border-radius: 999px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--ui-control-line);
     font-size: 0.95rem;
     direction: rtl;
     text-align: right;
-    background-color: #ffffff;
+    background-color: var(--ui-surface);
   }
 
   .tools-search-input:focus {
     outline: none;
-    border-color: #4F46E5;
-    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
+    border-color: var(--ui-primary);
+    box-shadow: 0 0 0 2px var(--ui-tonal);
   }
 
   /* glassy category pills */
@@ -66,9 +60,9 @@
     border-radius: 999px;
     font-size: 0.85rem;
     cursor: pointer;
-    border: 1px solid rgba(255,255,255,0.5);
-    background: radial-gradient(circle at top left, rgba(255,255,255,0.35), rgba(255,255,255,0.15));
-    color: #111827;
+    border: 1px solid var(--ui-line);
+    background: var(--ui-surface);
+    color: var(--ui-ink);
     box-shadow: 0 4px 12px rgba(15,23,42,0.12);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -83,8 +77,8 @@
   }
 
   .category-pill.active {
-    background: linear-gradient(135deg, #4F46E5, #6366F1);
-    color: #ffffff;
+    background: linear-gradient(135deg, var(--ui-primary), var(--ui-gold));
+    color: var(--ui-surface);
     border-color: rgba(255,255,255,0.8);
   }
 
@@ -112,7 +106,7 @@
   }
 
   .item-row:hover {
-    background-color: #f3f4f6;
+    background-color: var(--ui-surface-alt);
     transform: translateY(-1px);
   }
 
@@ -138,7 +132,7 @@
   .item-title {
     font-weight: 700;
     font-size: 1.05rem;
-    color: #111827;
+    color: var(--ui-ink);
   }
 
   .item-content {
@@ -186,16 +180,16 @@
   }
 
   .item-row:hover .item-arrow {
-    color: #4F46E5;
+    color: var(--ui-primary);
   }
 
   /* special theme */
   .item-row.snapp {
-    background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%);
+    background: linear-gradient(135deg, var(--ui-primary) 0%, var(--ui-gold) 100%);
     color: white;
   }
   .item-row.snapp:hover {
-    background: linear-gradient(135deg, #4338CA 0%, #4F46E5 100%);
+    background: linear-gradient(135deg, var(--ui-primary-hover) 0%, var(--ui-primary) 100%);
   }
 
   .item-row.snapp .item-content {

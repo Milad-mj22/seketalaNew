@@ -1,4 +1,8 @@
 
+{% extends "users/base.html" %}
+{% load static %}
+{% block title %}فعالیت کارکنان | سکه طلا{% endblock %}
+{% block content %}
 <style>
 
 
@@ -6,18 +10,17 @@
   max-height: 300px; /* می‌تونی این مقدار رو تغییر بدی */
   overflow-y: auto;
   padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 12px;
-  background-color: white;
-  box-shadow: 0 0 8px rgba(0,0,0,0.1);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background-color: var(--ui-surface);
+  box-shadow: var(--ui-shadow);
   margin-bottom: 16px;
   direction: rtl;
 }
 
 
 </style>
-
-<body class="bg-light">
+<a href="{% url 'mian_dashboard' %}">بازگشت به داشبورد</a>
 
 
 <div class="container mt-4">
@@ -104,9 +107,12 @@
 
 </div>
 
+<script src="{% static 'js/chart.js' %}"></script>
+{{ activity_by_type|json_script:"employee-activity-types" }}
+{{ activity_by_user|json_script:"employee-activity-users" }}
 <script>
     // نمودار فعالیت بر اساس نوع
-    const activityByType = {{ activity_by_type|safe }};
+    const activityByType = JSON.parse(document.getElementById('employee-activity-types').textContent);
     const typeLabels = activityByType.map(item => item.activity_type);
     const typeCounts = activityByType.map(item => item.count);
 
@@ -134,7 +140,7 @@
     });
 
     // نمودار فعالیت کاربران
-    const activityByUser = {{ activity_by_user|safe }};
+    const activityByUser = JSON.parse(document.getElementById('employee-activity-users').textContent);
     const userLabels = activityByUser.map(item => item.created_by__username);
     const userCounts = activityByUser.map(item => item.count);
 
@@ -162,5 +168,5 @@
     });
 </script>
 
-</body>
+{% endblock %}
 

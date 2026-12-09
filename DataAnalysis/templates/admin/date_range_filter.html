@@ -15,12 +15,13 @@
 
     <div style="padding: 5px 0 12px;">
 
-        <label style="display:block; margin-bottom:6px;">
+        <label for="invoice-range-start" style="display:block; margin-bottom:6px;">
             از تاریخ:
         </label>
 
         <input
             type="date"
+            id="invoice-range-start"
             name="created_at__gte"
             value="{{ spec.start_date }}"
             style="width:100%; box-sizing:border-box; padding:7px; direction:ltr;"
@@ -30,12 +31,13 @@
 
     <div style="padding: 5px 0 12px;">
 
-        <label style="display:block; margin-bottom:6px;">
+        <label for="invoice-range-end" style="display:block; margin-bottom:6px;">
             تا تاریخ:
         </label>
 
         <input
             type="date"
+            id="invoice-range-end"
             name="created_at__lte"
             value="{{ spec.end_date }}"
             style="width:100%; box-sizing:border-box; padding:7px; direction:ltr;"
@@ -48,8 +50,8 @@
         style="
             width:100%;
             padding:9px;
-            background:#417690;
-            color:white;
+            background:var(--ui-primary);
+            color:var(--ui-on-primary);
             border:0;
             border-radius:5px;
             cursor:pointer;

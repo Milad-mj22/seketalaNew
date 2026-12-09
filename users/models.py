@@ -707,6 +707,9 @@ class Buyer(models.Model):
 
     def __str__(self):
         return f"{self.first_name} - {self.last_name}"
+
+    class Meta:
+        indexes = [models.Index(fields=['created_date'], name='buyer_created_date_idx')]
     
 
 
@@ -769,6 +772,7 @@ class BuyerActivity(models.Model):
 
     class Meta:
         ordering = ['-timestamp']
+        indexes = [models.Index(fields=['timestamp'], name='buyeractivity_timestamp_idx')]
         verbose_name = "فعالیت خریدار"
         verbose_name_plural = "فعالیت‌های خریدار"
 

@@ -1,4 +1,5 @@
 {% extends "users/base.html" %}
+{% load custom_filters %}
 {% block content %}
 {% load static %}
 <!DOCTYPE html>
@@ -302,7 +303,7 @@
                                 <tbody>
                                     {% for form in forms %}
                                     <tr>
-                                        <td>{{ form.data.date|default:form.date }}</td>
+                                        <td>{% if form.data.date %}{{ form.data.date }}{% else %}{{ form.date|jalali_ui_date }}{% endif %}</td>
                                         <td>
                                             <span class="badge bg-light text-dark border">
                                                 {{ form.data|length }}

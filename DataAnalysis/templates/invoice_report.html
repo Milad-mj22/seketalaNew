@@ -1,4 +1,5 @@
 {% extends "users/base.html" %}
+{% load custom_filters %}
 {% load static %}
 
 {% block content %}
@@ -7,7 +8,7 @@
 :root {
     --bg: #f6f7fb;
     --card: #ffffff;
-    --primary: #4f46e5;
+    --primary: var(--ui-primary);
     --text: #111827;
     --muted: #6b7280;
     --radius: 14px;
@@ -146,7 +147,8 @@ tr.clickable:hover {
         <h1>Invoice Report</h1>
 
         <form method="get" class="actions">
-            <input type="date" name="date" value="{{ selected_date }}">
+            <label for="invoice-date" class="sr-only">تاریخ فاکتور</label>
+            <input type="date" id="invoice-date" name="date" value="{{ selected_date }}">
             <button type="submit">Filter</button>
 
             <a href="{% url 'download_invoice_excel' %}?date={{ selected_date }}">
@@ -196,7 +198,7 @@ tr.clickable:hover {
                     <td>{{ invoice.name }}</td>
                     <td>{{ invoice.total_price }}</td>
                     <td>{{ invoice.discount }}</td>
-                    <td>{{ invoice.created_at|date:"Y-m-d H:i" }}</td>
+                    <td data-invoice-date>{{ invoice.created_at|jalali_ui_date:"%Y/%m/%d %H:%M" }}</td>
                 </tr>
                 {% empty %}
                 <tr>
@@ -253,6 +255,7 @@ function openModal(event, invoiceNumber) {
     const url = INVOICE_API_URL.replace("INVOICE_NUMBER", invoiceNumber);
     const modal = document.getElementById("invoiceModal");
     const modalContent = modal.querySelector(".modal-content");
+    const invoiceDate = event.currentTarget.querySelector("[data-invoice-date]").textContent;
 
     // موقعیت کلیک
     let x = event.clientX;
@@ -269,7 +272,7 @@ function openModal(event, invoiceNumber) {
             document.getElementById("m_name").innerText = data.name;
             document.getElementById("m_phone").innerText = data.phone;
             document.getElementById("m_nahveh").innerText = data.nahveh;
-            document.getElementById("m_date").innerText = data.created_at;
+            document.getElementById("m_date").innerText = invoiceDate;
             document.getElementById("m_total").innerText = data.total_price;
             document.getElementById("m_disc").innerText = data.discount;
 

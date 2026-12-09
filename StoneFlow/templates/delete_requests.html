@@ -1,5 +1,6 @@
 
 {% extends "users/base.html" %}
+{% load custom_filters %}
 {% load static %}
 {% block content %}
 
@@ -27,7 +28,7 @@
                 </td>
 
               <td>{{ req.requested_by.username }}</td>
-              <td>{{ req.requested_at|date:"Y/m/d H:i" }}</td>
+              <td>{{ req.requested_at|jalali_ui_date:"%Y/%m/%d %H:%M" }}</td>
               <td>
                 <div class="d-flex flex-column flex-md-row justify-content-center align-items-center gap-2">
                   <a href="{% url 'approve_delete_request' req.id %}" class="btn btn-success btn-sm px-3">

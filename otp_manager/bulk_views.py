@@ -45,7 +45,7 @@ def bulk_sms(request):
 
     history = BulkSMS.objects.filter(owner=request.user).annotate(
         eligible=Count('recipients', filter=~Q(recipients__status=Status.INVALID)),
-    )
+    ).order_by('-created_at', '-pk')
     return render(request, 'otp_manager/bulk_upload.html', {
         'form': form,
         'history': Paginator(history, 15).get_page(request.GET.get('page')),

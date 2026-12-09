@@ -1,140 +1,117 @@
 {% extends "users/base.html" %}
-{% load static %}
-
+{% load static humanize custom_filters %}
+{% block title %}داشبورد | سکه طلا{% endblock %}
 {% block content %}
-<html lang="fa" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <title>داشبورد</title>
-  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'dashboard/overview.css' %}">
+<div class="dashboard-overview">
+  <header class="dashboard-header">
+    <div>
+      <h1>داشبورد عملکرد</h1>
+      <p class="dashboard-muted">از <bdi>{{ start_day|jalali_ui_date }}</bdi> تا <bdi>{{ end_day|jalali_ui_date }}</bdi></p>
+    </div>
+    <nav class="dashboard-periods" aria-label="بازهٔ گزارش">
+      {% for days, label in period_options %}
+        <a href="?days={{ days }}&amp;sales_period={{ sales.period }}"{% if days == selected_period %} aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </header>
 
-  <!-- اضافه کردن jQuery قبل از Bootstrap -->
-  <script src="{% static 'js/jquery-3.6.0.min.js' %}"></script>
-  <script src="{% static 'js/bootstrap.min.js' %}"></script>
+  {% include "dashboard/sales.html" %}
 
-  <!-- اضافه کردن Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-<body>
+  <dl class="dashboard-metrics" aria-label="شاخص‌های بازه">
+    <div><dt>پیش‌فاکتور ثبت‌شده</dt><dd>{{ total_invoices|intcomma }}</dd></div>
+    <div><dt>تبدیل‌شده به فروش</dt><dd>{{ sold_invoices|intcomma }}</dd></div>
+    <div><dt>نرخ تبدیل</dt><dd>{{ conversion_rate|floatformat:"1" }}٪</dd></div>
+    <div class="dashboard-value"><dt>ارزش خالص پیش‌فاکتورهای تبدیل‌شده</dt><dd>{{ converted_value|floatformat:"0"|intcomma }} <small>ریال</small></dd></div>
+    <div><dt>مشتری ثبت‌شده</dt><dd>{{ new_buyers|intcomma }}</dd></div>
+    <div><dt>فعالیت ثبت‌شده برای مشتری</dt><dd>{{ activity_total|intcomma }}</dd></div>
+  </dl>
 
-  <div class="container mt-4" id="dashboard-content">
-    <!-- در ابتدا این بخش با Ajax لود می‌شود -->
+  <div class="dashboard-insights">
+    <section class="dashboard-card">
+      <h2>روند پیش‌فاکتورها</h2>
+      {% if total_invoices %}
+        <div class="dashboard-legend"><span>تبدیل‌شده به فروش</span><span>تبدیل‌نشده</span></div>
+        <div class="dashboard-chart" aria-hidden="true">
+          {% for bucket in trend %}
+            <div class="dashboard-chart-column">
+              <div class="dashboard-chart-bar" style="--dashboard-sold: {{ bucket.sold_percent }}%; --dashboard-pending: {{ bucket.pending_percent }}%">
+                <span>{{ bucket.total }}</span>
+              </div>
+              <bdi>{{ bucket.start|jalali_ui_date:"%m/%d" }}</bdi>
+            </div>
+          {% endfor %}
+        </div>
+        <details class="dashboard-chart-details">
+          <summary>جدول داده‌های روند</summary>
+          <div class="dashboard-table-wrap">
+            <table class="dashboard-table">
+              <thead><tr><th scope="col">بازهٔ شمسی</th><th scope="col">پیش‌فاکتور</th><th scope="col">تبدیل‌شده به فروش</th></tr></thead>
+              <tbody>
+              {% for bucket in trend %}
+                <tr><td><bdi>{{ bucket.start|jalali_ui_date }}</bdi>{% if bucket.start != bucket.end %} تا <bdi>{{ bucket.end|jalali_ui_date }}</bdi>{% endif %}</td><td>{{ bucket.total }}</td><td>{{ bucket.sold }}</td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      {% else %}
+        <p class="dashboard-empty">در این بازه پیش‌فاکتوری ثبت نشده است.</p>
+      {% endif %}
+    </section>
+
+    <section class="dashboard-card">
+      <h2>فعالیت‌ها به تفکیک نوع</h2>
+      {% if activities %}
+        <ul class="dashboard-activity-list">
+          {% for activity in activities %}
+            <li>
+              <div><span>{{ activity.label }}</span><strong>{{ activity.count|intcomma }}</strong></div>
+              <div class="dashboard-activity-track" aria-hidden="true"><span style="width: {{ activity.percent }}%"></span></div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="dashboard-empty">در این بازه فعالیتی برای مشتریان ثبت نشده است.</p>
+      {% endif %}
+    </section>
   </div>
 
-  <div class="text-center my-3" id="loading" style="display: none;">
-    <div class="spinner-border text-primary"></div>
-    <p>در حال بارگذاری...</p>
-  </div>
+  <section class="dashboard-card">
+    <div class="dashboard-section-heading">
+      <h2>آخرین پیش‌فاکتورها</h2>
+      <a href="{% url 'user_preinvoices' %}">پیش‌فاکتورهای من</a>
+    </div>
+    {% if latest_invoices %}
+      <div class="dashboard-table-wrap">
+        <table class="dashboard-table">
+          <thead><tr><th scope="col">پیش‌فاکتور</th><th scope="col">مشتری</th><th scope="col">ثبت‌کننده</th><th scope="col">تاریخ ثبت</th><th scope="col">وضعیت</th></tr></thead>
+          <tbody>
+            {% for invoice in latest_invoices %}
+              <tr>
+                <td>{% if invoice.can_open %}<a href="{% url 'preinvoice_detaaaail' invoice.pk %}" aria-label="پیش‌فاکتور {{ invoice.pk }}">{{ invoice.pk }}</a>{% else %}{{ invoice.pk }}{% endif %}</td>
+                <td>{{ invoice.customer__first_name }} {{ invoice.customer__last_name|default_if_none:"" }}</td>
+                <td><bdi>{{ invoice.created_by__username }}</bdi></td>
+                <td><bdi>{{ invoice.created_at|jalali_ui_date:"%Y/%m/%d %H:%M" }}</bdi></td>
+                <td>{% if invoice.is_sell %}<span class="dashboard-status dashboard-status-sold">تبدیل‌شده</span>{% else %}<span class="dashboard-status">تبدیل‌نشده</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="dashboard-empty">در این بازه پیش‌فاکتوری برای نمایش وجود ندارد.</p>
+    {% endif %}
+  </section>
 
-  <script>
-    let nextPageIndex = 0;
-    const sections = [
-      // "{% url 'coop_dashboard_partial' %}",
-      "{% url 'buyer_dashboard_partial' %}",
-      "{% url 'dashboard_employ_activity' %}",
-      "{% url 'preinvoice_user_report' %}",
-      
-      "{% url 'preinvoice_ration_sell_user_report' %}",
-      
-      
-      // صفحات دیگر...
-    ];
-
-    let loading = false;
-
-    // بارگذاری بخش اول به صورت Ajax
-    $(document).ready(function () {
-      loadNextSection();  // بارگذاری اولین بخش
-    });
-
-    // اسکرول برای بارگذاری بقیه بخش‌ها
-    window.addEventListener('scroll', () => {
-      if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 200) {
-        if (!loading && nextPageIndex < sections.length) {
-          loadNextSection();
-        }
-      }
-    });
-
-function loadNextSection() {
-  if (nextPageIndex >= sections.length) return;
-
-  loading = true;
-  $("#loading").show();
-
-  $.get(sections[nextPageIndex], function (html) {
-    $("#dashboard-content").append(html);
-    loading = false;
-    nextPageIndex++;
-    $("#loading").hide();
-
-    // ✅ بررسی اگر هنوز اسکرول ایجاد نشده، بخش بعدی را هم بارگذاری کن
-    if ((window.innerHeight >= document.body.scrollHeight) && nextPageIndex < sections.length) {
-      loadNextSection();
-    }
-  });
-}
-
-
-
-
-
-    
-  </script>
-
-
-
-
-
-<script>
-function renderEmployeeCharts(activityByType, activityByUser) {
-    const typeLabels = activityByType.map(item => item.activity_type);
-    const typeCounts = activityByType.map(item => item.count);
-
-    const userLabels = activityByUser.map(item => item.created_by__username);
-    const userCounts = activityByUser.map(item => item.count);
-
-    new Chart(document.getElementById('typeChart'), {
-        type: 'bar',
-        data: {
-            labels: typeLabels,
-            datasets: [{
-                label: 'تعداد',
-                data: typeCounts,
-                backgroundColor: 'rgba(13,110,253,0.7)',
-                borderColor: 'rgba(13,110,253,1)',
-                borderWidth: 1
-            }]
-        },
-        options: {
-            indexAxis: 'y',
-            responsive: true,
-            scales: { x: { beginAtZero: true } }
-        }
-    });
-
-    new Chart(document.getElementById('userChart'), {
-        type: 'bar',
-        data: {
-            labels: userLabels,
-            datasets: [{
-                label: 'تعداد',
-                data: userCounts,
-                backgroundColor: 'rgba(25,135,84,0.7)',
-                borderColor: 'rgba(25,135,84,1)',
-                borderWidth: 1
-            }]
-        },
-        options: {
-            indexAxis: 'y',
-            responsive: true,
-            scales: { x: { beginAtZero: true } }
-        }
-    });
-}
-</script>
-
-
-</body>
-</html>
+  <nav class="dashboard-card" aria-labelledby="dashboard-reports">
+    <h2 id="dashboard-reports">گزارش‌های تفصیلی</h2>
+    <ul class="dashboard-report-links">
+      <li><a href="{% url 'buyer_dashboard' %}">گزارش مشتریان</a></li>
+      <li><a href="{% url 'dashboard_employ_activity' %}">فعالیت کارکنان</a></li>
+      <li><a href="{% url 'preinvoice_user_report' %}">پیش‌فاکتور به تفکیک کاربر</a></li>
+      <li><a href="{% url 'preinvoice_ration_sell_user_report' %}">مقایسهٔ نرخ تبدیل کاربران</a></li>
+    </ul>
+  </nav>
+</div>
 {% endblock %}

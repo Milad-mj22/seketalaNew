@@ -1,15 +1,16 @@
 <!-- templates/factor_detail.html -->
 {% extends "users/base.html" %}
+{% load custom_filters %}
 {% load static %}
 {% block content %}
 
 <style>
     :root {
         /* Golden Palette */
-        --gold-primary: #a19f0a;
-        --gold-light: #fcd34d;
-        --gold-bg: #fffdf5;
-        --gold-border: #fde68a;
+        --gold-primary: var(--ui-primary);
+        --gold-light: var(--ui-gold-light);
+        --gold-bg: var(--ui-surface-alt);
+        --gold-border: var(--ui-line);
         
         --text-dark: #451a03;
         --text-muted: #78350f;
@@ -132,7 +133,7 @@
                             <h1 class="h3 fw-bold mb-1">فاکتور #{{ invoice.invoice_number }}</h1>
                             <p class="text-white-50 small mb-0">
                                 <i class="far fa-calendar-alt ms-1"></i>
-                                {{ invoice.created_at|date:"Y/m/d" }}
+                                {{ invoice.created_at|jalali_ui_date:"%Y/%m/%d" }}
                             </p>
                         </div>
                         <div class="text-start" style="color: #1f1f1e;">

@@ -181,7 +181,7 @@
             {% endif %}
           {% endfor %}
           <strong class="ms-2">{{ report.title }}</strong> - {{ report.buyer.first_name }} {{ report.buyer.last_name }}
-          <div class="text-muted small">{{ report.timestamp|date:"Y/m/d H:i" }}</div>
+          <div class="text-muted small">{{ report.timestamp|jalali_ui_date:"%Y/%m/%d %H:%M" }}</div>
         </div>
         <div>
           <a href="{% url 'edit_buyer_activity' report.id %}" class="btn btn-sm btn-outline-warning btn-icon" title="ویرایش">

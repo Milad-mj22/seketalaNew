@@ -1,0 +1,26 @@
+{% load humanize %}
+<section class="dashboard-card">
+  <div class="dashboard-section-heading">
+    <h3>
+      {% if show_sales_contacts %}<a href="{% url 'dashboard_sales_ranking' slug %}?days={{ selected_period }}&amp;sales_period={{ sales.period }}">{{ title }}</a>{% else %}{{ title }}{% endif %}
+    </h3>
+  </div>
+  {% if rows %}
+    <div class="dashboard-table-wrap">
+      <table class="dashboard-table">
+        <thead><tr><th scope="col">مشتری</th><th scope="col">سفارش</th><th scope="col">خرید (ریال)</th></tr></thead>
+        <tbody>
+          {% for buyer in rows %}
+            <tr>
+              <td>{{ buyer.name|default:"نام ثبت نشده" }} <small class="dashboard-muted"><bdi>{% if show_sales_contacts %}{{ buyer.phone }}{% else %}•••{{ buyer.phone_hint }}{% endif %}</bdi></small></td>
+              <td>{{ buyer.orders|intcomma }}</td>
+              <td>{{ buyer.amount|intcomma }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="dashboard-empty">مشتری قابل نمایش در این بازه وجود ندارد.</p>
+  {% endif %}
+</section>

@@ -1,0 +1,307 @@
+@font-face {
+  font-family: "Sekeh Vazirmatn";
+  src: url("../fonts/Vazirmatn[wght].woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --ui-font: "Sekeh Vazirmatn", Vazirmatn, Tahoma, sans-serif;
+  --ui-bg: #faf8f3;
+  --ui-surface: #fff;
+  --ui-surface-alt: #fcf8ed;
+  --ui-ink: #29231a;
+  --ui-muted: #645a49;
+  --ui-line: #e7dcc6;
+  --ui-control-line: #aa997b;
+  --ui-gold: #c28c2d;
+  --ui-gold-light: #edcc7a;
+  --ui-primary: #785117;
+  --ui-primary-hover: #60400f;
+  --ui-on-primary: #fff;
+  --ui-tonal: #f7e8c1;
+  --ui-on-tonal: #4e350d;
+  --ui-success: #216346;
+  --ui-success-bg: #e9f5ee;
+  --ui-danger: #9c2735;
+  --ui-danger-bg: #fbecef;
+  --ui-warning: #76500c;
+  --ui-warning-bg: #fff2d6;
+  --ui-focus: #94620f;
+  --ui-radius-sm: 9px;
+  --ui-radius: 16px;
+  --ui-radius-lg: 24px;
+  --ui-shadow: 0 5px 22px rgb(65 47 20 / 8%);
+  --ui-shadow-raised: 0 14px 40px rgb(65 47 20 / 14%);
+  --ui-brand-gradient: linear-gradient(135deg, var(--ui-surface), var(--ui-tonal));
+  --ui-action-gradient: linear-gradient(135deg, var(--ui-primary-hover), var(--ui-primary));
+  --bs-font-sans-serif: var(--ui-font);
+  --bs-primary: var(--ui-primary);
+  --bs-primary-rgb: 120, 81, 23;
+  --bs-link-color: var(--ui-primary);
+  --bs-link-hover-color: var(--ui-primary-hover);
+}
+
+body {
+  background-color: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: var(--ui-font);
+}
+
+a { text-underline-offset: .2em; }
+a:not([class]) { color: var(--ui-primary); }
+
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+
+main:focus, #main-content:focus { outline: none; }
+h1, h2, h3 { line-height: 1.4; }
+
+body.ui-app {
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: var(--ui-font);
+}
+
+.ui-app .main-content {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 40px);
+}
+
+.ui-skip-link {
+  position: fixed;
+  inset-block-start: 10px;
+  inset-inline-start: 12px;
+  z-index: 12000;
+  padding: .6rem 1rem;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-primary);
+  translate: 0 -160%;
+}
+
+.ui-skip-link:focus { translate: 0; }
+.btn.btn-primary {
+  --bs-btn-color: var(--ui-on-primary);
+  --bs-btn-bg: var(--ui-primary);
+  --bs-btn-border-color: var(--ui-primary);
+  --bs-btn-hover-bg: var(--ui-primary-hover);
+  --bs-btn-hover-border-color: var(--ui-primary-hover);
+  --bs-btn-active-bg: var(--ui-primary-hover);
+  --bs-btn-active-border-color: var(--ui-primary-hover);
+  --bs-btn-disabled-bg: var(--ui-primary);
+  --bs-btn-disabled-border-color: var(--ui-primary);
+  color: var(--ui-on-primary);
+  background-color: var(--ui-primary);
+  border-color: var(--ui-primary);
+}
+
+.btn.btn-primary:is(:hover, :active, :focus-visible) {
+  color: var(--ui-on-primary);
+  background-color: var(--ui-primary-hover);
+  border-color: var(--ui-primary-hover);
+}
+
+.btn.btn-outline-primary {
+  color: var(--ui-primary);
+  border-color: var(--ui-primary);
+}
+
+.btn.btn-outline-primary:is(:hover, :active, .active) {
+  background-color: var(--ui-tonal);
+  border-color: var(--ui-primary);
+  color: var(--ui-on-tonal);
+}
+
+:is(.btn, .form-control, .form-select, .input-group-text) { border-radius: var(--ui-radius-sm); }
+:is(.form-control, .form-select) { border-color: var(--ui-control-line); }
+:is(.form-control, .form-select):focus {
+  border-color: var(--ui-focus);
+  box-shadow: 0 0 0 3px var(--ui-tonal);
+}
+
+:is(input[type="checkbox"], input[type="radio"], progress) { accent-color: var(--ui-primary); }
+.form-check-input:checked { background-color: var(--ui-primary); border-color: var(--ui-primary); }
+html .text-primary, html a.text-primary:hover { color: var(--ui-primary) !important; }
+html .bg-primary { background-color: var(--ui-primary) !important; color: var(--ui-on-primary); }
+html .border-primary { border-color: var(--ui-gold) !important; }
+.badge-primary { background-color: var(--ui-primary); color: var(--ui-on-primary); }
+.btn-link, .text-link { color: var(--ui-primary); }
+:is(.page-item.active .page-link, .nav-pills .nav-link.active, .list-group-item.active) {
+  background-color: var(--ui-primary);
+  border-color: var(--ui-primary);
+  color: var(--ui-on-primary);
+}
+
+:is(.card, .modal-content, .offcanvas, .accordion-item) {
+  --bs-card-border-color: var(--ui-line);
+  --bs-card-border-radius: var(--ui-radius);
+  --bs-card-bg: var(--ui-surface);
+  --bs-modal-border-radius: var(--ui-radius);
+  --bs-accordion-border-color: var(--ui-line);
+}
+
+:is(.card, .modal-content) { border-color: var(--ui-line); border-radius: var(--ui-radius); }
+.card.page-title-card { background: var(--ui-brand-gradient); color: var(--ui-ink); }
+.card.page-title-card :is(h1, h2, h3) { color: var(--ui-ink); }
+.card > .card-header { border-color: var(--ui-line); }
+.ui-result-panel {
+  max-width: 640px;
+  margin: clamp(16px, 5vw, 48px) auto;
+  padding: clamp(16px, 4vw, 28px);
+  box-shadow: var(--ui-shadow);
+}
+.table { --bs-table-border-color: var(--ui-line); }
+.table-primary { --bs-table-bg: var(--ui-tonal); --bs-table-color: var(--ui-on-tonal); }
+:is(.table-primary, .table .thead-light) th { color: var(--ui-on-tonal); background-color: var(--ui-tonal); }
+.table-responsive { max-width: 100%; }
+.pagination { flex-wrap: wrap; }
+.page-link, .nav-link { color: var(--ui-primary); }
+
+html[data-theme] {
+  --primary: var(--ui-primary);
+  --secondary: var(--ui-primary-hover);
+  --accent: var(--ui-gold-light);
+  --header-color: var(--ui-on-tonal);
+  --header-branding-color: var(--ui-on-tonal);
+  --header-bg: var(--ui-tonal);
+  --header-link-color: var(--ui-on-tonal);
+  --body-bg: var(--ui-surface);
+  --body-fg: var(--ui-ink);
+  --body-quiet-color: var(--ui-muted);
+  --body-loud-color: var(--ui-ink);
+  --breadcrumbs-bg: var(--ui-primary);
+  --breadcrumbs-fg: var(--ui-surface);
+  --link-fg: var(--ui-primary);
+  --link-hover-color: var(--ui-primary-hover);
+  --hairline-color: var(--ui-line);
+  --border-color: var(--ui-control-line);
+  --darkened-bg: var(--ui-surface-alt);
+  --selected-bg: var(--ui-tonal);
+  --button-bg: var(--ui-primary);
+  --button-hover-bg: var(--ui-primary-hover);
+  --default-button-bg: var(--ui-primary-hover);
+  --default-button-hover-bg: var(--ui-primary-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+}
+
+input.ui-date-source {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ui-date-source + .datetimeshortcuts { display: none; }
+
+.ui-date-trigger {
+  display: inline-flex;
+  align-items: center;
+  text-align: start;
+  gap: .55rem;
+  min-height: 42px;
+  max-width: 100%;
+  padding: .5rem .75rem;
+  border: 1px solid var(--ui-control-line);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  font: inherit;
+}
+
+.ui-date-source.form-control ~ .ui-date-trigger { width: 100%; }
+.ui-date-trigger:hover:not(:disabled) { background: var(--ui-surface-alt); }
+.ui-date-trigger:disabled { opacity: .6; }
+.ui-date-trigger::before {
+  content: "";
+  width: .9rem;
+  height: .85rem;
+  border: 1px solid currentColor;
+  border-top: 3px solid currentColor;
+  border-radius: 2px;
+  color: var(--ui-primary);
+}
+.ui-date-trigger[aria-invalid="true"] { border-color: var(--ui-danger); }
+.ui-date-error:not([hidden]) { display: block; color: var(--ui-danger); font-size: .85rem; }
+
+.ui-calendar {
+  position: fixed;
+  inset: 0;
+  width: min(390px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 14px;
+  overflow: auto;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  font: 400 .95rem/1.5 var(--ui-font);
+  box-shadow: var(--ui-shadow-raised);
+}
+
+.ui-calendar::backdrop { background: rgb(41 35 26 / 42%); }
+.ui-calendar:not([open]) { display: none; }
+.ui-calendar :is(button, input, select) { font: inherit; }
+.ui-calendar-header, .ui-calendar-controls, .ui-calendar-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ui-calendar-header { justify-content: space-between; margin-block-end: 10px; }
+.ui-calendar-header h2 { margin: 0; color: var(--ui-ink); font-size: 1.05rem; }
+.ui-calendar-controls select { flex: 1; min-width: 0; }
+.ui-calendar-controls input { width: 74px; }
+.ui-calendar button,
+.ui-calendar input,
+.ui-calendar select {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+}
+.ui-calendar button { cursor: pointer; min-width: 32px; }
+.ui-calendar button:hover:not(:disabled) { background: var(--ui-tonal); }
+.ui-calendar button:disabled { color: var(--ui-muted); opacity: .45; cursor: default; }
+.ui-calendar-heading { margin-block: 10px 6px; color: var(--ui-primary); text-align: center; font-weight: 700; }
+.ui-calendar-week, .ui-calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+}
+.ui-calendar-week { color: var(--ui-muted); font-size: .8rem; }
+.ui-calendar-days button { min-width: 0; padding: 0; border-color: transparent; }
+.ui-calendar-days [aria-current="date"] { border-color: var(--ui-primary); }
+.ui-calendar-days [aria-pressed="true"], .ui-calendar-days [aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+}
+.ui-calendar-footer { margin-block-start: 10px; }
+
+.datepicker-container .datepicker-plot-area {
+  color: var(--ui-ink);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-sm);
+  box-shadow: var(--ui-shadow);
+}
+.datepicker-container .datepicker-plot-area td.selected span {
+  background-color: var(--ui-primary);
+  color: var(--ui-on-primary);
+}
+.datepicker-container .datepicker-plot-area td.today:not(.selected) span {
+  background-color: var(--ui-tonal);
+  color: var(--ui-on-tonal);
+}

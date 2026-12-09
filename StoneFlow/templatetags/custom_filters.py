@@ -1,11 +1,20 @@
 from django import template
 
 from StoneFlow.models import Step
-from jalali_date import datetime2jalali
+from jalali_date import date2jalali, datetime2jalali
 from datetime import date, datetime
 
 
 register = template.Library()
+
+
+@register.filter
+def jalali_ui_date(value, pattern='%Y/%m/%d'):
+    if isinstance(value, datetime):
+        return datetime2jalali(value).strftime(pattern)
+    if isinstance(value, date):
+        return date2jalali(value).strftime(pattern)
+    return ''
 
 
 @register.filter

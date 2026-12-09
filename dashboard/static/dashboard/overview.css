@@ -1,0 +1,107 @@
+.dashboard-overview {
+  display: grid;
+  gap: 16px;
+  max-inline-size: 1300px;
+  margin-inline: auto;
+  color: var(--ui-ink);
+}
+.dashboard-overview :is(h1, h2, p, dl, dd) { margin: 0; }
+.dashboard-overview h1 { font-size: clamp(1.55rem, 3vw, 2.45rem); }
+.dashboard-overview h2 { font-size: 1.15rem; }
+.dashboard-header, .dashboard-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.dashboard-header {
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-brand-gradient);
+}
+.dashboard-muted { color: var(--ui-muted); padding-block-start: 4px; }
+.dashboard-periods { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-surface); }
+.dashboard-periods a, .dashboard-report-links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 42px;
+  padding: 6px 12px;
+  border-radius: var(--ui-radius-sm);
+  text-decoration: none;
+  font-weight: 700;
+}
+.dashboard-periods a:hover, .dashboard-report-links a:hover { background: var(--ui-tonal); color: var(--ui-on-tonal); }
+.dashboard-periods [aria-current] { background: var(--ui-primary); color: var(--ui-on-primary); }
+.dashboard-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+.dashboard-metrics > div, .dashboard-card {
+  min-inline-size: 0;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow);
+}
+.dashboard-metrics > div { display: grid; align-content: space-between; gap: 5px; padding: 12px; }
+.dashboard-metrics dt { color: var(--ui-muted); font-weight: 600; font-size: .85rem; }
+.dashboard-metrics dd { color: var(--ui-on-tonal); font-weight: 800; font-size: clamp(1.12rem, 2vw, 1.65rem); overflow-wrap: anywhere; }
+.dashboard-metrics dd small { color: var(--ui-muted); font-size: .72em; }
+.dashboard-metrics .dashboard-value { background: var(--ui-surface-alt); border-color: var(--ui-gold); }
+.dashboard-insights { display: grid; gap: 12px; }
+.dashboard-card { padding: clamp(14px, 3vw, 22px); }
+.dashboard-empty { padding-block-start: 12px; color: var(--ui-muted); }
+.dashboard-legend { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-block: 12px 4px; color: var(--ui-muted); font-size: .8rem; }
+.dashboard-legend span { display: flex; align-items: center; gap: 5px; }
+.dashboard-legend span::before { content: ""; inline-size: 11px; block-size: 11px; border-radius: 3px; background: var(--ui-primary); }
+.dashboard-legend span + span::before { background: var(--ui-gold-light); }
+.dashboard-chart {
+  display: flex;
+  gap: clamp(2px, 1vw, 12px);
+  padding-block-start: 21px;
+  border-block-end: 1px solid var(--ui-line);
+}
+.dashboard-chart-column { flex: 1; min-inline-size: 0; display: grid; grid-template-rows: 130px auto; text-align: center; }
+.dashboard-chart-column > bdi { color: var(--ui-muted); font-size: clamp(.6rem, 1.2vw, .78rem); padding-block: 5px; }
+.dashboard-chart-bar { position: relative; }
+.dashboard-chart-bar::before, .dashboard-chart-bar::after {
+  content: "";
+  position: absolute;
+  inset-inline: max(1px, calc((100% - 34px) / 2));
+  background: var(--ui-primary);
+}
+.dashboard-chart-bar::before { inset-block-end: 0; block-size: var(--dashboard-sold); }
+.dashboard-chart-bar::after {
+  inset-block-end: var(--dashboard-sold);
+  block-size: var(--dashboard-pending);
+  background: var(--ui-gold-light);
+}
+.dashboard-chart-bar span { position: absolute; inset-inline: 0; inset-block-end: calc(var(--dashboard-sold) + var(--dashboard-pending)); font-size: .75rem; }
+.dashboard-chart-details { margin-block-start: 12px; }
+.dashboard-chart-details summary { color: var(--ui-primary); cursor: pointer; }
+.dashboard-activity-list, .dashboard-report-links { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+.dashboard-activity-list li > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.dashboard-activity-track { margin-block-start: 5px; block-size: 6px; background: var(--ui-tonal); border-radius: 4px; overflow: hidden; }
+.dashboard-activity-track span { display: block; block-size: 100%; background: var(--ui-primary); }
+.dashboard-table-wrap { max-inline-size: 100%; overflow-x: auto; margin-block-start: 12px; }
+.dashboard-table { inline-size: 100%; text-align: start; border-collapse: collapse; }
+.dashboard-table :is(th, td) { padding: .65rem .6rem; text-align: start; border-block-end: 1px solid var(--ui-line); vertical-align: middle; }
+.dashboard-table th { background: var(--ui-surface-alt); color: var(--ui-muted); white-space: nowrap; font-size: .85rem; }
+.dashboard-table td bdi { white-space: nowrap; }
+.dashboard-status { display: inline-block; padding: 3px 8px; border-radius: 6px; background: var(--ui-warning-bg); color: var(--ui-warning); font-size: .8rem; white-space: nowrap; }
+.dashboard-status-sold { background: var(--ui-success-bg); color: var(--ui-success); }
+.dashboard-report-links { grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 8px; }
+.dashboard-report-links a { width: 100%; border: 1px solid var(--ui-line); background: var(--ui-surface-alt); }
+.dashboard-sales, .dashboard-sales-grid { display: grid; gap: 12px; }
+.dashboard-sales :is(h2, h3) { margin: 0; }
+.dashboard-sales h3 { font-size: 1.05rem; }
+.dashboard-sales :is(td:nth-child(2), td:nth-child(3)) { white-space: nowrap; }
+.dashboard-sales-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 10px; }
+.dashboard-sales-page-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dashboard-sales-page-form label { margin: 0; }
+.dashboard-sales-page-form input[type="number"] { width: 5rem; border: 1px solid var(--ui-control-line); border-radius: var(--ui-radius-sm); padding: 5px 8px; }
+#dashboard-sales { scroll-margin-block-start: 78px; }
+
+@media (min-width: 760px) {
+  .dashboard-insights { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .dashboard-sales-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

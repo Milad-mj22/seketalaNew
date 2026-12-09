@@ -1,4 +1,5 @@
 {% extends "users/base.html" %}
+{% load custom_filters %}
 {% block title %} Home Page {% endblock title %}
 {% block content %}
 
@@ -97,7 +98,7 @@
 <div class="refresh-container">
     <div class="refresh-info">
         <label for="last-refresh-time" class="refresh-label">Last Refreshed:</label>
-        <input type="text" id="last-refresh-time" value="{% if last_refresh %}{{ last_refresh|date:"Y-m-d H:i:s" }}{% else %}Never{% endif %}" readonly>
+        <input type="text" id="last-refresh-time" value="{% if last_refresh %}{{ last_refresh|jalali_ui_date:"%Y-%m-%d %H:%M:%S" }}{% else %}Never{% endif %}" readonly>
     </div>
     <button class="refresh-button" onclick="window.location.href=window.location.href">Refresh</button>
 </div>

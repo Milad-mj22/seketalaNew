@@ -1,3 +1,9 @@
-<h2>⚠️ Error Importing Data</h2>
-<p>{{ error }}</p>
-<a href="{% url 'upload_db' %}">Try again</a>
+{% extends "users/base.html" %}
+{% block title %}خطا در ورود داده{% endblock %}
+{% block content %}
+<section class="card ui-result-panel">
+    <h1 class="h4">خطا در ورود داده</h1>
+    <p class="alert alert-danger" role="alert">{{ error }}</p>
+    <div><a class="btn btn-primary" href="{% url 'upload_db' %}">تلاش دوباره</a></div>
+</section>
+{% endblock %}

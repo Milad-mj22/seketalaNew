@@ -1,3 +1,6 @@
+from uuid import uuid4
+
+from django.conf import settings
 from django.db import models
 
 # Create your models here.
@@ -148,3 +151,45 @@ class SMS_Recievers(models.Model):
         related_name="sms_person",
         verbose_name="دریافت کننده"
     )
+
+
+class BulkSMS(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+    filename = models.CharField(max_length=255)
+    message = models.TextField(blank=True)
+    service = models.ForeignKey(SMS_Service, on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    locked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ('-created_at',)
+
+
+class BulkSMSRecipient(models.Model):
+    class Status(models.TextChoices):
+        INVALID = 'invalid', 'معیوب'
+        PENDING = 'pending', 'در انتظار ارسال'
+        ACCEPTED = 'accepted', 'پذیرفته‌شده توسط SMS.ir'
+        BLOCKED = 'blocked', 'فهرست مسدود'
+        REJECTED = 'rejected', 'ردشده توسط SMS.ir'
+        UNKNOWN = 'unknown', 'وضعیت نامشخص'
+
+    batch = models.ForeignKey(BulkSMS, on_delete=models.CASCADE, related_name='recipients')
+    row_number = models.PositiveIntegerField()
+    name = models.CharField(max_length=200)
+    input_phone = models.CharField(max_length=100)
+    phone = models.CharField(max_length=11, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices)
+    detail = models.CharField(max_length=255, blank=True)
+    provider_id = models.PositiveBigIntegerField(null=True, blank=True)
+    pack_id = models.CharField(max_length=64, blank=True)
+    attempted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ('row_number',)
+        constraints = [
+            models.UniqueConstraint(fields=('batch', 'row_number'), name='bulk_sms_unique_row'),
+        ]
+        indexes = [models.Index(fields=('batch', 'status', 'row_number'))]

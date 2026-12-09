@@ -223,6 +223,20 @@
   </div>
 
   <div class="card" id="toolsCard">
+    <a href="{% url 'send_named_sms' %}" class="item-row">
+      <div class="item-main">
+        <div class="item-title">ارسال پیامک</div>
+        <div class="item-content">ارسال پیامک با نام گیرنده و شماره تماس</div>
+      </div>
+      <div class="item-arrow" aria-hidden="true">←</div>
+    </a>
+    <a href="{% url 'bulk_sms' %}" class="item-row">
+      <div class="item-main">
+        <div class="item-title">ارسال گروهی پیامک</div>
+        <div class="item-content">بارگذاری اکسل مخاطبان، ارسال متن دلخواه و مشاهدهٔ گزارش</div>
+      </div>
+      <div class="item-arrow" aria-hidden="true">←</div>
+    </a>
     {% for post in tools %}
     <a href="{{ post.slug }}"
        class="item-row {% if post.title == 'Snapp' %}snapp{% endif %}"
@@ -262,8 +276,6 @@
       <div class="item-arrow">←</div>
 
     </a>
-    {% empty %}
-      <div class="empty-state">هیچ ابزاری وجود ندارد</div>
     {% endfor %}
   </div>
 </div>

@@ -1,0 +1,42 @@
+{% extends "otp_manager/bulk_base.html" %}
+
+{% block bulk_content %}
+<section class="bulk-panel">
+  <h2>فایل مخاطبان</h2>
+  <p class="bulk-muted">در برگهٔ اول فایل، دو ستون «نام» و «شماره همراه» را قرار دهید. اگر عنوان ستون‌ها را وارد نمی‌کنید، اول نام و سپس شماره همراه را بنویسید.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="bulk-upload">
+      {{ form.workbook.label_tag }}
+      {{ form.workbook }}
+      <small>XLSX · حداکثر ۵ مگابایت و ۵٬۰۰۰ مخاطب</small>
+      {{ form.workbook.errors }}
+    </div>
+    <button class="bulk-button" type="submit">بررسی فایل اکسل</button>
+  </form>
+</section>
+
+<section class="bulk-panel">
+  <h2>سوابق من</h2>
+  {% if history %}
+    <div class="bulk-table-wrap">
+      <table class="bulk-table">
+        <thead><tr><th scope="col">فایل</th><th scope="col">تاریخ ثبت</th><th scope="col">مخاطب معتبر</th><th scope="col">جزئیات</th></tr></thead>
+        <tbody>
+          {% for item in history %}
+            <tr>
+              <td>{{ item.filename }}</td>
+              <td>{{ item.created_at|date:"Y/m/d H:i" }}</td>
+              <td>{{ item.eligible }}</td>
+              <td><a href="{% url 'bulk_sms_detail' item.pk %}">{% if item.confirmed_at %}گزارش ارسال{% else %}ادامهٔ بررسی{% endif %}</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "otp_manager/bulk_pagination.html" with pages=history query="" %}
+  {% else %}
+    <p class="bulk-muted mb-0">هنوز فایلی بارگذاری نکرده‌اید.</p>
+  {% endif %}
+</section>
+{% endblock %}

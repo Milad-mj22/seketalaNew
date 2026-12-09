@@ -1,0 +1,7 @@
+{% if pages.has_other_pages %}
+  <nav class="bulk-pagination" aria-label="صفحه‌بندی">
+    {% if pages.has_previous %}<a href="?{{ query }}page={{ pages.previous_page_number }}">قبلی</a>{% endif %}
+    <span>صفحه {{ pages.number }} از {{ pages.paginator.num_pages }}</span>
+    {% if pages.has_next %}<a href="?{{ query }}page={{ pages.next_page_number }}">بعدی</a>{% endif %}
+  </nav>
+{% endif %}

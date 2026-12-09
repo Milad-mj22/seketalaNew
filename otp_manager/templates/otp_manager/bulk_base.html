@@ -1,0 +1,19 @@
+{% extends "users/base.html" %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'otp_manager/bulk_sms.css' %}">
+<main class="bulk-sms" dir="rtl">
+  <header class="bulk-hero">
+    <a class="bulk-back" href="{% url 'management_tools' %}">بازگشت به مدیریت</a>
+    <h1>ارسال گروهی پیامک</h1>
+    <ol class="bulk-steps" aria-label="مراحل ارسال">
+      <li {% if not step %}aria-current="step"{% endif %}>۱. بارگذاری اکسل</li>
+      <li {% if step == 'review' %}aria-current="step"{% endif %}>۲. بررسی شماره‌ها</li>
+      <li {% if step == 'compose' %}aria-current="step"{% endif %}>۳. متن و تأیید</li>
+      <li {% if step == 'report' %}aria-current="step"{% endif %}>۴. گزارش ارسال</li>
+    </ol>
+  </header>
+  {% block bulk_content %}{% endblock %}
+</main>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "otp_manager/bulk_base.html" %}
+{% load static %}
+
+{% block bulk_content %}
+<div class="bulk-file">
+  <bdi>{{ batch.filename }}</bdi>
+  <a href="{% url 'bulk_sms' %}">فایل جدید و سوابق</a>
+</div>
+<div class="bulk-metrics">
+  {% if step == 'report' %}
+    <div><span>پذیرفته‌شده توسط SMS.ir</span><strong>{{ summary.accepted|default:0 }}</strong></div>
+    <div><span>مسدود یا ردشده</span><strong>{{ failed_count }}</strong></div>
+    <div><span>وضعیت نامشخص</span><strong>{{ summary.unknown|default:0 }}</strong></div>
+    <div><span>در انتظار</span><strong>{{ pending }}</strong></div>
+  {% else %}
+    <div><span>مخاطب معتبر</span><strong>{{ valid_count }}</strong></div>
+    <div><span>ردیف معیوب</span><strong>{{ invalid_count }}</strong></div>
+  {% endif %}
+</div>
+
+{% if step == 'compose' %}
+  <section class="bulk-panel">
+    <h2>متن و تأیید ارسال</h2>
+    <p class="bulk-muted">یک متن مشترک برای {{ valid_count }} مخاطب معتبر این فایل ارسال می‌شود.</p>
+    {% if not form.service.field.queryset %}
+      <p class="bulk-error" role="alert">برای ارسال گروهی، یک سرویس SMS.ir با کلید API و شماره خط ثبت کنید.</p>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="mb-3">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+          {% if field.name == 'message' %}<small id="bulk-character-count" class="bulk-muted" aria-live="polite">حداکثر ۱٬۰۰۰ نویسه</small>{% endif %}
+        </div>
+      {% endfor %}
+      <div class="bulk-actions">
+        <button class="bulk-button" type="submit">تأیید و ارسال به {{ valid_count }} شماره</button>
+        <a href="{% url 'bulk_sms_detail' batch.pk %}">بازگشت به بررسی</a>
+      </div>
+    </form>
+  </section>
+{% elif step == 'report' %}
+  <section class="bulk-panel">
+    <h2>متن پیامک</h2>
+    <p class="bulk-message" dir="auto">{{ batch.message }}</p>
+    <p class="bulk-muted mb-0">وضعیت «پذیرفته‌شده» یعنی SMS.ir برای درخواست شناسه صادر کرده است. وضعیت تحویل به گوشی در این گزارش نمایش داده نمی‌شود.</p>
+    {% if process_error %}<p role="alert" class="bulk-error">خط ارسال یا کلید SMS.ir در تنظیمات در دسترس نیست.</p>{% endif %}
+    {% if active %}
+      <p class="bulk-muted mt-3">یک درخواست در حال پردازش است. کمی بعد گزارش را به‌روز کنید.</p>
+      <a href="{% url 'bulk_sms_detail' batch.pk %}">به‌روزرسانی گزارش</a>
+    {% elif pending %}
+      <form class="bulk-actions mt-3" id="bulk-process" method="post" action="{% url 'bulk_sms_process' batch.pk %}"
+            data-auto="{{ auto_run|yesno:'yes,no' }}" data-report="{% url 'bulk_sms_detail' batch.pk %}"
+            data-total="{{ valid_count }}" data-remaining="{{ pending }}">
+        {% csrf_token %}
+        <button class="bulk-button" type="submit">ادامهٔ ارسال</button>
+        <progress max="{{ valid_count }}" aria-label="پیشرفت ارسال" hidden></progress>
+        <span role="status"></span>
+      </form>
+    {% endif %}
+  </section>
+{% endif %}
+
+{% if step != 'compose' %}
+  <section class="bulk-panel">
+    <div class="bulk-results-header">
+      <h2>{% if step == 'report' %}نتیجهٔ مخاطبان{% else %}نتیجهٔ بررسی اکسل{% endif %}</h2>
+      {% if step == 'review' and valid_count %}
+        <a class="bulk-button" href="?step=compose">ادامه و نوشتن پیامک</a>
+      {% endif %}
+    </div>
+    <nav class="bulk-tabs" aria-label="نوع مخاطبان">
+      <a href="?rows=valid" {% if not show_invalid %}aria-current="page"{% endif %}>معتبر ({{ valid_count }})</a>
+      <a href="?rows=invalid" {% if show_invalid %}aria-current="page"{% endif %}>معیوب ({{ invalid_count }})</a>
+    </nav>
+    {% if rows %}
+      <div class="bulk-table-wrap">
+        <table class="bulk-table">
+          <thead>
+            <tr>
+              <th scope="col">ردیف اکسل</th><th scope="col">نام</th><th scope="col">شماره همراه</th>
+              {% if show_invalid %}<th scope="col">علت</th>{% elif step == 'report' %}<th scope="col">وضعیت</th><th scope="col">شناسهٔ پیامک</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td>{{ row.row_number }}</td>
+                <td>{{ row.name|default:"—" }}</td>
+                <td><bdi>{% if show_invalid %}{{ row.input_phone|default:"—" }}{% else %}{{ row.phone }}{% endif %}</bdi></td>
+                {% if show_invalid %}
+                  <td class="bulk-error">{{ row.detail }}</td>
+                {% elif step == 'report' %}
+                  <td>
+                    <span class="bulk-status bulk-status-{{ row.status }}">{{ row.get_status_display }}</span>
+                    {% if row.detail %}<small class="bulk-muted d-block mt-1">{{ row.detail }}</small>{% endif %}
+                  </td>
+                  <td>{{ row.provider_id|default_if_none:"—" }}</td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if show_invalid %}
+        {% include "otp_manager/bulk_pagination.html" with pages=rows query="rows=invalid&" %}
+      {% else %}
+        {% include "otp_manager/bulk_pagination.html" with pages=rows query="rows=valid&" %}
+      {% endif %}
+    {% else %}
+      <p class="bulk-muted mb-0">ردیفی در این فهرست وجود ندارد.</p>
+    {% endif %}
+  </section>
+{% endif %}
+<script src="{% static 'otp_manager/bulk_sms.js' %}" defer></script>
+{% endblock %}

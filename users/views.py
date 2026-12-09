@@ -13,7 +13,7 @@ from StoneFlow.models import PreInvoice, PreInvoiceItem
 from order_flow.models import MaterialUsage, OrderStep
 from otp_manager.utils import send_night_order_sms
 from users.EntryModule.EntryUtils import get_latest_exit, is_user_in , UserWorkTimeManager
-from .decorators import job_required
+from .decorators import TOOLS_JOBS, job_required
 from users.utils.CalulatedDistance import calculate_distance
 
 from .forms import BuyerActivityForm, BuyerAttributeForm, BuyerCategoryForm, CategoryForm, JobForm, MotherMaterialForm, RawMaterialCategoryForm, RawMaterialForm, RegisterForm, LoginForm, UpdateUserForm, UpdateProfileForm
@@ -289,7 +289,7 @@ def profile(request):
 
 
 # @login_required
-@job_required(['Manager', 'Admin','Programmer','CEO'])
+@job_required(TOOLS_JOBS)
 def tools(request):
     queryset = Tools.objects.all().order_by('-title').reverse()
 

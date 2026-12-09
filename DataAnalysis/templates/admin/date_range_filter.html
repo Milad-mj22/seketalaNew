@@ -1,0 +1,73 @@
+
+<h3 style="margin-bottom: 12px;">
+    بازه زمانی فاکتور
+</h3>
+
+<form method="get">
+
+    {% for key, values in request.GET.lists %}
+        {% if key != "created_at__gte" and key != "created_at__lte" and key != "p" %}
+            {% for value in values %}
+                <input type="hidden" name="{{ key }}" value="{{ value }}">
+            {% endfor %}
+        {% endif %}
+    {% endfor %}
+
+    <div style="padding: 5px 0 12px;">
+
+        <label style="display:block; margin-bottom:6px;">
+            از تاریخ:
+        </label>
+
+        <input
+            type="date"
+            name="created_at__gte"
+            value="{{ spec.start_date }}"
+            style="width:100%; box-sizing:border-box; padding:7px; direction:ltr;"
+        >
+
+    </div>
+
+    <div style="padding: 5px 0 12px;">
+
+        <label style="display:block; margin-bottom:6px;">
+            تا تاریخ:
+        </label>
+
+        <input
+            type="date"
+            name="created_at__lte"
+            value="{{ spec.end_date }}"
+            style="width:100%; box-sizing:border-box; padding:7px; direction:ltr;"
+        >
+
+    </div>
+
+    <button
+        type="submit"
+        style="
+            width:100%;
+            padding:9px;
+            background:#417690;
+            color:white;
+            border:0;
+            border-radius:5px;
+            cursor:pointer;
+        "
+    >
+        اعمال فیلتر
+    </button>
+
+    <a
+        href="{{ request.path }}"
+        style="
+            display:block;
+            text-align:center;
+            margin-top:10px;
+            color:#ba2121;
+        "
+    >
+        حذف فیلتر تاریخ
+    </a>
+
+</form>

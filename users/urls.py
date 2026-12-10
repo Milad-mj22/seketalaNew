@@ -10,7 +10,7 @@ from .views import  add_buyer_activity, add_material_to_category, buyer_activity
 
 from menu.views import set_sold_out
 from otp_manager.bulk_views import bulk_sms, bulk_sms_detail, bulk_sms_process
-from otp_manager.views import send_named_sms
+from otp_manager.views import send_named_sms, send_payment_sms
         
 from django.contrib.auth import views as auth_views
 from django.conf import settings
@@ -26,6 +26,7 @@ urlpatterns = [
     path('profile/', profile, name='users-profile'),
     path('tools/', tools, name='management_tools'),
     path('tools/send-sms/', send_named_sms, name='send_named_sms'),
+    path('tools/payment-sms/', send_payment_sms, name='send_payment_sms'),
     path('tools/bulk-sms/', bulk_sms, name='bulk_sms'),
     path('tools/bulk-sms/<uuid:batch_id>/', bulk_sms_detail, name='bulk_sms_detail'),
     path('tools/bulk-sms/<uuid:batch_id>/process/', bulk_sms_process, name='bulk_sms_process'),

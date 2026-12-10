@@ -1,6 +1,10 @@
+import re
+
 import phonenumbers
 from django import forms
 from phonenumber_field.formfields import PhoneNumberField
+
+from contactus.models import BankCard
 
 from .models import SMS_Service, SMSServiceName_Enum
 
@@ -11,12 +15,7 @@ def iranian_mobile(phone):
     return f'0{phone.national_number}'
 
 
-class NamedSMSForm(forms.Form):
-    name = forms.CharField(
-        label='نام',
-        max_length=200,
-        widget=forms.TextInput(attrs={'class': 'form-control'}),
-    )
+class MobileSMSForm(forms.Form):
     phone = PhoneNumberField(
         label='شماره تماس',
         region='IR',
@@ -32,6 +31,76 @@ class NamedSMSForm(forms.Form):
 
     def clean_phone(self):
         return iranian_mobile(self.cleaned_data['phone'])
+
+
+class NamedSMSForm(MobileSMSForm):
+    field_order = ('name', 'phone')
+    name = forms.CharField(
+        label='نام',
+        max_length=200,
+        widget=forms.TextInput(attrs={'class': 'form-control'}),
+    )
+
+
+PERSIAN_ARABIC_DIGITS = str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789')
+
+
+class ReceiptLookupForm(forms.Form):
+    receipt_number = forms.CharField(
+        label='شماره فیش',
+        max_length=50,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control', 'dir': 'ltr', 'inputmode': 'numeric',
+        }),
+    )
+
+    def clean_receipt_number(self):
+        number = self.cleaned_data['receipt_number'].translate(PERSIAN_ARABIC_DIGITS)
+        if not re.fullmatch(r'[0-9]+', number):
+            raise forms.ValidationError('شماره فیش را به صورت عددی وارد کنید.')
+        return number
+
+
+class BankCardSelect(forms.Select):
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex, attrs)
+        if value:
+            option['attrs']['data-owner'] = value.instance.account_holder_name
+        return option
+
+
+class BankCardChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, card):
+        return f'{card.bank.name} — {card.card_number}'
+
+
+class PaymentSMSForm(MobileSMSForm):
+    field_order = ('amount', 'phone', 'card')
+    amount = forms.CharField(
+        label='مبلغ (تومان)',
+        widget=forms.TextInput(attrs={
+            'class': 'form-control', 'dir': 'ltr', 'inputmode': 'numeric',
+            'aria-describedby': 'payment-amount-in-words',
+        }),
+    )
+    card = BankCardChoiceField(
+        label='شماره کارت جهت واریز',
+        queryset=BankCard.objects.select_related('bank').order_by('bank__name', 'pk'),
+        empty_label='شماره کارت را انتخاب کنید',
+        widget=BankCardSelect(attrs={'class': 'form-control'}),
+    )
+
+    def clean_amount(self):
+        amount = self.cleaned_data['amount'].translate(PERSIAN_ARABIC_DIGITS)
+        if not re.fullmatch(r'[0-9]+|[0-9]{1,3}(?:[,٬][0-9]{3})+', amount):
+            raise forms.ValidationError('مبلغ را به صورت عدد صحیح مثبت وارد کنید.')
+        digits = amount.replace(',', '').replace('٬', '')
+        if len(digits) > 24:
+            raise forms.ValidationError('مبلغ حداکثر می‌تواند ۲۴ رقم داشته باشد.')
+        amount = int(digits)
+        if amount <= 0:
+            raise forms.ValidationError('مبلغ باید بیشتر از صفر باشد.')
+        return amount
 
 
 class BulkSMSUploadForm(forms.Form):

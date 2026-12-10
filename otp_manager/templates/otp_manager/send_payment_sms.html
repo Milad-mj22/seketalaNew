@@ -1,0 +1,128 @@
+{% extends "users/base.html" %}
+
+{% block title %}ارسال پیامک واریز{% endblock %}
+
+{% block content %}
+<div class="container py-4" dir="rtl">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <a href="{% url 'management_tools' %}" class="d-inline-block mb-3">بازگشت به ابزارهای مدیریت</a>
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h1 class="h4 mb-4">ارسال پیامک واریز</h1>
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}" role="status">{{ message }}</div>
+          {% endfor %}
+          <form method="post">
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}
+              <div class="alert alert-danger" role="alert">{{ error }}</div>
+            {% endfor %}
+
+            {% if receipt_lookup_enabled %}
+            <div class="mb-3 p-3 border rounded bg-light">
+              {{ receipt_form.receipt_number.label_tag }}
+              <div class="d-flex flex-wrap gap-2">
+                <div class="flex-grow-1">{{ receipt_form.receipt_number }}</div>
+                <button type="submit" name="action" value="lookup" formnovalidate class="btn btn-outline-primary">
+                  دریافت مبلغ
+                </button>
+              </div>
+              {% for error in receipt_form.receipt_number.errors %}
+                <div class="text-danger" role="alert">{{ error }}</div>
+              {% endfor %}
+              <div class="form-text">مبلغ دریافتی آزمایشی است. مبلغ سفارش را پیش از ارسال بررسی کنید.</div>
+            </div>
+            {% endif %}
+
+            {% for field in form %}
+              <div class="mb-3">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.name == 'amount' %}
+                  <div class="form-text" id="payment-amount-in-words" aria-live="polite"></div>
+                {% endif %}
+                {% for error in field.errors %}
+                  <div class="text-danger" role="alert">{{ error }}</div>
+                {% endfor %}
+              </div>
+            {% endfor %}
+
+            <div class="mb-4 p-3 border rounded">
+              <span class="text-muted">نام صاحب حساب</span>
+              <strong class="d-block" id="payment-card-owner" aria-live="polite">—</strong>
+            </div>
+
+            <button type="submit" name="action" value="send" class="btn btn-primary w-100">ارسال پیامک واریز</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  (() => {
+    const card = document.getElementById('{{ form.card.id_for_label|escapejs }}');
+    const owner = document.getElementById('payment-card-owner');
+    const showOwner = () => {
+      owner.textContent = card.selectedOptions[0]?.dataset.owner || '—';
+    };
+    card.addEventListener('change', showOwner);
+    showOwner();
+
+    const amount = document.getElementById('{{ form.amount.id_for_label|escapejs }}');
+    const amountInWords = document.getElementById('payment-amount-in-words');
+    const localeDigits = '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩';
+    const units = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'];
+    const teens = ['ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده'];
+    const tens = ['', '', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
+    const hundreds = ['', 'صد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
+    const scales = ['', 'هزار', 'میلیون', 'میلیارد', 'تریلیون', 'کوادریلیون', 'کوینتیلیون', 'سکستیلیون'];
+
+    const toWords = (groups) => {
+      const words = groups.map((group, index) => {
+        const number = Number(group);
+        if (!number) return '';
+
+        const rest = number % 100;
+        const parts = [hundreds[Math.floor(number / 100)]];
+        if (rest >= 10 && rest < 20) {
+          parts.push(teens[rest - 10]);
+        } else {
+          parts.push(tens[Math.floor(rest / 10)], units[rest % 10]);
+        }
+        const scale = scales[groups.length - index - 1];
+        return [parts.filter(Boolean).join(' و '), scale].filter(Boolean).join(' ');
+      });
+      return words.filter(Boolean).join(' و ') || 'صفر';
+    };
+
+    const updateAmount = () => {
+      const value = amount.value.replace(/[۰-۹٠-٩]/g, (digit) => localeDigits.indexOf(digit) % 10);
+      const digits = value.replace(/[,٬]/g, '');
+      if (!/^[0-9]{1,24}$/.test(digits)) {
+        amountInWords.textContent = '';
+        return;
+      }
+
+      const groups = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',').split(',');
+      const formatted = groups.join(',');
+      if (amount.value !== formatted) {
+        const digitsBeforeCaret = value.slice(0, amount.selectionStart).replace(/[,٬]/g, '').length;
+        let caret = 0;
+        let digitsPassed = 0;
+        while (digitsPassed < digitsBeforeCaret) {
+          if (formatted[caret] !== ',') digitsPassed++;
+          caret++;
+        }
+        amount.value = formatted;
+        amount.setSelectionRange(caret, caret);
+      }
+      amountInWords.textContent = toWords(groups) + ' تومان';
+    };
+
+    amount.addEventListener('input', updateAmount);
+    updateAmount();
+  })();
+</script>
+{% endblock %}

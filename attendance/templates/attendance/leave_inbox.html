@@ -1,0 +1,33 @@
+{% extends "attendance/personal_base.html" %}
+{% load attendance_dates %}
+{% block personal_heading %}کارتابل مرخصی{% endblock %}
+{% block personal_content %}
+<section class="personal-stack" aria-label="درخواست‌های ارجاع‌شده">
+  {% if page.object_list %}
+    <ul class="personal-feed">
+      {% for step in page %}
+        <li>
+          <a class="personal-row personal-row-link" href="{% url 'attendance:leave_detail' step.leave_id %}">
+            <span class="personal-icon"><i class="fas fa-inbox" aria-hidden="true"></i></span>
+            <div class="personal-row-body">
+              <strong>{{ step.leave.owner.get_full_name|default:step.leave.owner.username }}</strong>
+              <p class="personal-meta">مرخصی {{ step.leave.get_leave_type_display }} · <bdi>{{ step.leave.start_date|jalali }}</bdi></p>
+              <div class="personal-row-caption">
+                {% include "attendance/leave_status.html" with item=step %}
+                <span class="personal-meta">لایهٔ {{ step.layer }} · {{ step.get_role_display }}</span>
+              </div>
+            </div>
+            <i class="fas fa-chevron-left personal-row-arrow" aria-hidden="true"></i>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+    {% include "attendance/pagination.html" %}
+  {% else %}
+    <div class="personal-empty">
+      <span class="personal-icon"><i class="fas fa-inbox" aria-hidden="true"></i></span>
+      <p>هنوز درخواستی به کارتابل شما ارجاع نشده است.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

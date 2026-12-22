@@ -1,0 +1,56 @@
+{% extends "attendance/personal_base.html" %}
+{% load attendance_dates %}
+{% block personal_heading %}جزئیات درخواست مرخصی{% endblock %}
+{% block personal_back %}
+  {% if leave.owner_id == user.pk %}
+    <a class="personal-back" href="{% url 'attendance:leave_list' %}">
+      <i class="fas fa-chevron-right" aria-hidden="true"></i> درخواست‌های من
+    </a>
+  {% else %}
+    <a class="personal-back" href="{% url 'attendance:leave_inbox' %}">
+      <i class="fas fa-chevron-right" aria-hidden="true"></i> کارتابل مرخصی
+    </a>
+  {% endif %}
+{% endblock %}
+{% block personal_content %}
+<section class="personal-panel personal-stack">
+  <div class="personal-section-title">
+    <div>
+      <h2>{{ leave.owner.get_full_name|default:leave.owner.username }}</h2>
+      <p class="personal-meta">تاریخ ثبت <bdi>{{ leave.created_at|jalali }}</bdi></p>
+    </div>
+    {% include "attendance/leave_status.html" with item=leave %}
+  </div>
+  {% include "attendance/leave_summary.html" %}
+</section>
+{% if current %}
+  <section class="personal-panel personal-stack">
+    <h2>تصمیم شما در لایهٔ {{ current.layer }}</h2>
+    <form method="post" action="{% url 'attendance:leave_decide' leave.pk current.pk %}" class="personal-actions">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary" name="decision" value="approved">تأیید درخواست</button>
+      <button type="submit" class="btn btn-outline-danger" name="decision" value="rejected">رد درخواست</button>
+    </form>
+  </section>
+{% endif %}
+<section class="personal-panel personal-stack">
+  <h2>مسیر مرخصی</h2>
+  {% regroup steps by layer as layers %}
+  <ol class="personal-timeline">
+    {% for layer in layers %}
+      <li>
+        <h3>لایهٔ {{ layer.grouper }}</h3>
+        <ul>
+          {% for step in layer.list %}
+            <li>
+              <span>{{ step.assignee_label }} · {{ step.get_role_display }}</span>
+              {% include "attendance/leave_status.html" with item=step %}
+              {% if step.decided_at %}<small class="personal-meta"><bdi>{{ step.decided_at|jalali }}</bdi></small>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

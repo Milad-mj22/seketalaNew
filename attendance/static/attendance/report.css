@@ -1,0 +1,38 @@
+.attendance-form,
+.attendance-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+
+.attendance-form .form-control {
+  width: min(100%, 19rem);
+}
+
+.attendance-pagination {
+  margin-block-start: 1rem;
+}
+
+.attendance-report td bdi {
+  white-space: nowrap;
+}
+
+.attendance-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.attendance-status-rejected,
+.attendance-report .errorlist {
+  color: var(--ui-danger, #a12622);
+}
+
+.attendance-status-rejected {
+  background: var(--ui-danger-bg, #fff1ef);
+}
+
+.attendance-status-muted {
+  background: var(--ui-surface-alt);
+  color: var(--ui-muted);
+}

@@ -1,0 +1,31 @@
+{% extends "attendance/personal_base.html" %}
+{% load attendance_dates %}
+{% block personal_heading %}درخواست‌های من{% endblock %}
+{% block personal_action %}{% include "attendance/leave_link.html" %}{% endblock %}
+{% block personal_content %}
+<section class="personal-stack" aria-label="سوابق درخواست مرخصی">
+  {% if page.object_list %}
+    <ul class="personal-feed">
+      {% for leave in page %}
+        <li>
+          <a class="personal-row personal-row-link" href="{% url 'attendance:leave_detail' leave.pk %}">
+            <span class="personal-icon"><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+            <div class="personal-row-body">
+              <strong>مرخصی {{ leave.get_leave_type_display }}</strong>
+              <p class="personal-meta"><bdi>{{ leave.start_date|jalali }}</bdi> · {{ leave.days }} روز</p>
+              {% include "attendance/leave_status.html" with item=leave %}
+            </div>
+            <i class="fas fa-chevron-left personal-row-arrow" aria-hidden="true"></i>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+    {% include "attendance/pagination.html" %}
+  {% else %}
+    <div class="personal-empty">
+      <span class="personal-icon"><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+      <p>هنوز درخواست مرخصی ثبت نکرده‌اید.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

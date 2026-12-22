@@ -1,0 +1,10 @@
+{% extends "users/base.html" %}
+{% load static %}
+{% block title %}گزارش تردد | سکه طلا{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'dashboard/overview.css' %}">
+<link rel="stylesheet" href="{% static 'attendance/report.css' %}">
+<div class="dashboard-overview attendance-report" dir="rtl">
+  {% block report %}{% endblock %}
+</div>
+{% endblock %}

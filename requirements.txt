@@ -116,3 +116,4 @@ openai==0.28.0
 # audioop-lts
 arabic-reshaper
 python-bidi
+webpush

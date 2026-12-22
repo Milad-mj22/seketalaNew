@@ -1,0 +1,13 @@
+{% load attendance_dates %}
+<dl class="personal-summary">
+  <div><dt>نوع مرخصی</dt><dd>{{ leave.get_leave_type_display }}</dd></div>
+  <div><dt>مدت</dt><dd>{{ leave.days }} روز</dd></div>
+  <div><dt>تاریخ شروع</dt><dd><bdi>{{ leave.start_date|jalali }}</bdi></dd></div>
+  <div><dt>تاریخ پایان</dt><dd><bdi>{{ leave.end_date|jalali }}</bdi></dd></div>
+</dl>
+{% if leave.description %}
+  <div class="personal-description">
+    <h2>توضیحات</h2>
+    <p class="attendance-description">{{ leave.description }}</p>
+  </div>
+{% endif %}

@@ -13,7 +13,8 @@ from StoneFlow.models import PreInvoice, PreInvoiceItem
 from order_flow.models import MaterialUsage, OrderStep
 from otp_manager.utils import send_night_order_sms
 from users.EntryModule.EntryUtils import get_latest_exit, is_user_in , UserWorkTimeManager
-from .decorators import TOOLS_JOBS, job_required
+from attendance.reports import can_manage_attendance
+from .decorators import TOOLS_JOBS, has_job
 from users.utils.CalulatedDistance import calculate_distance
 
 from .forms import BuyerActivityForm, BuyerAttributeForm, BuyerCategoryForm, CategoryForm, JobForm, MotherMaterialForm, RawMaterialCategoryForm, RawMaterialForm, RegisterForm, LoginForm, UpdateUserForm, UpdateProfileForm
@@ -288,12 +289,17 @@ def profile(request):
         return render(request, 'users/profile.html', {'user_form': user_form, 'user': user})
 
 
-# @login_required
-@job_required(TOOLS_JOBS)
 def tools(request):
-    queryset = Tools.objects.all().order_by('-title').reverse()
+    show_attendance = can_manage_attendance(request.user)
+    show_other_tools = has_job(request.user, TOOLS_JOBS)
+    if not (show_attendance or show_other_tools):
+        return redirect('no_access')
 
-    return render(request, 'users/tools_new.html',{'tools':queryset})
+    return render(request, 'users/tools_new.html', {
+        'show_attendance': show_attendance,
+        'show_other_tools': show_other_tools,
+        'tools': Tools.objects.order_by('title') if show_other_tools else (),
+    })
 
 
 @login_required

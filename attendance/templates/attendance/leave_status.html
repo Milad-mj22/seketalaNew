@@ -1,0 +1,1 @@
+<span class="dashboard-status{% if item.status == 'approved' or item.status == 'delivered' %} dashboard-status-sold{% elif item.status == 'rejected' %} attendance-status-rejected{% elif item.status == 'queued' or item.status == 'skipped' %} attendance-status-muted{% endif %}">{{ item.get_status_display }}</span>

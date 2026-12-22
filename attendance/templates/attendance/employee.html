@@ -1,0 +1,45 @@
+{% extends "attendance/base.html" %}
+{% load humanize tz %}
+{% block title %}تردد کارمند | سکه طلا{% endblock %}
+{% block report %}
+<header class="dashboard-header">
+  <div>
+    <a href="{% url 'attendance:dashboard' %}">بازگشت به فهرست کارکنان</a>
+    <h1>{{ employee_name|default:name|default:"ترددهای کارمند" }}</h1>
+    <p class="dashboard-muted"><bdi>{{ employee_id }}</bdi></p>
+  </div>
+  {% url 'admin:attendance_attendanceaccount_add' as link_account_url %}
+  {% if link_account_url and perms.attendance.add_attendanceaccount %}
+    <a class="btn btn-outline-secondary" href="{{ link_account_url }}?employee_id={{ employee_id }}">اتصال شناسه به حساب</a>
+  {% endif %}
+</header>
+<section class="dashboard-card">
+  <form method="post" class="attendance-form" action="{% url 'attendance:update_name' employee_id %}">
+    {% csrf_token %}
+    <label for="attendance-name">نام نمایشی</label>
+    <input class="form-control" id="attendance-name" name="name" value="{{ name }}" maxlength="80">
+    <button class="btn btn-primary" type="submit">ذخیرهٔ نام</button>
+    {% if name %}<button class="btn btn-outline-secondary" type="submit" name="clear" value="1">پاک‌کردن نام</button>{% endif %}
+  </form>
+</section>
+<section class="dashboard-card">
+  <div class="dashboard-section-heading">
+    <h2>تاریخچهٔ تردد</h2>
+    <p class="dashboard-muted">{{ page.paginator.count|intcomma }} تردد · <bdi>{{ zone }}</bdi></p>
+  </div>
+  <div class="dashboard-table-wrap">
+    <table class="dashboard-table">
+      <thead><tr><th scope="col">تاریخ و ساعت</th><th scope="col">شناسهٔ دستگاه</th></tr></thead>
+      <tbody>
+        {% for event in page %}
+          <tr>
+            <td><bdi>{% localtime off %}{{ event.local_time|date:"Y/m/d · H:i:s" }}{% endlocaltime %}</bdi></td>
+            <td><bdi>{{ event.device_id }}</bdi></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "attendance/pagination.html" %}
+</section>
+{% endblock %}

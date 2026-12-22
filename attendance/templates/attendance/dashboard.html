@@ -1,0 +1,63 @@
+{% extends "attendance/base.html" %}
+{% load humanize tz %}
+{% block report %}
+<header class="dashboard-header">
+  <div>
+    <h1>گزارش تردد کارکنان</h1>
+    <p class="dashboard-muted">منطقهٔ زمانی <bdi>{{ zone }}</bdi></p>
+  </div>
+  <div class="attendance-form">
+    {% url 'admin:attendance_attendanceaccount_changelist' as accounts_url %}
+    {% url 'admin:attendance_leaveworkflow_changelist' as workflow_url %}
+    {% if accounts_url and perms.attendance.view_attendanceaccount %}
+      <a class="btn btn-outline-secondary" href="{{ accounts_url }}">اتصال تردد به حساب</a>
+    {% endif %}
+    {% if workflow_url and perms.attendance.view_leaveworkflow %}
+      <a class="btn btn-outline-secondary" href="{{ workflow_url }}">تنظیم گردش مرخصی</a>
+    {% endif %}
+  </div>
+</header>
+<dl class="dashboard-metrics">
+  <div><dt>کل ترددها</dt><dd>{{ visits|intcomma }}</dd></div>
+  <div><dt>کارکنان دارای تردد</dt><dd>{{ people|intcomma }}</dd></div>
+</dl>
+<section class="dashboard-card">
+  <div class="dashboard-section-heading">
+    <h2>تردد کارکنان</h2>
+    <form method="get" class="attendance-form" role="search">
+      <label class="sr-only" for="attendance-query">جست‌وجو با نام یا شناسهٔ کارمند</label>
+      <input class="form-control" id="attendance-query" name="q" value="{{ query }}" placeholder="نام یا شناسهٔ کارمند" maxlength="80">
+      <button class="btn btn-primary" type="submit">جست‌وجو</button>
+    </form>
+  </div>
+  {% if page.object_list %}
+    <div class="dashboard-table-wrap">
+      <table class="dashboard-table">
+        <thead><tr><th scope="col">کارمند</th><th scope="col">آخرین تردد</th><th scope="col">تعداد تردد</th></tr></thead>
+        <tbody>
+          {% for employee in page %}
+            <tr>
+              <td>
+                <a href="{% url 'attendance:employee' employee.employee_id %}">
+                  {{ employee.employee_name|default:employee.display_name|default:"کارمند" }}
+                </a>
+                <div class="dashboard-muted"><bdi>{{ employee.employee_id }}</bdi></div>
+                {% if employee.display_name and employee.employee_name and employee.display_name != employee.employee_name %}
+                  <div class="dashboard-muted">{{ employee.display_name }}</div>
+                {% endif %}
+              </td>
+              <td><bdi>{% localtime off %}{{ employee.latest|date:"Y/m/d · H:i:s" }}{% endlocaltime %}</bdi></td>
+              <td>{{ employee.visits|intcomma }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "attendance/pagination.html" %}
+  {% elif query %}
+    <p class="dashboard-empty">کارمندی با این نام یا شناسه پیدا نشد.</p>
+  {% else %}
+    <p class="dashboard-empty">هنوز ترددی دریافت نشده است.</p>
+  {% endif %}
+</section>
+{% endblock %}

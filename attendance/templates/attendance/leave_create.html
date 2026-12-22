@@ -1,0 +1,63 @@
+{% extends "attendance/personal_base.html" %}
+{% block personal_heading %}{% if preview %}بازبینی درخواست{% else %}درخواست مرخصی{% endif %}{% endblock %}
+{% block personal_back %}
+  <a class="personal-back" href="{% url 'attendance:leave_list' %}">
+    <i class="fas fa-chevron-right" aria-hidden="true"></i> درخواست‌های من
+  </a>
+{% endblock %}
+{% block personal_content %}
+{% if preview %}
+  <section class="personal-panel personal-stack" aria-label="خلاصهٔ درخواست">
+    {% include "attendance/leave_summary.html" with leave=preview %}
+    <form method="post" class="personal-actions">
+      {% csrf_token %}
+      {% for field in form %}{{ field.as_hidden }}{% endfor %}
+      <button type="submit" class="btn btn-primary" name="action" value="confirm">تأیید و ثبت درخواست</button>
+      <button type="submit" class="btn btn-outline-primary" name="action" value="edit">ویرایش اطلاعات</button>
+    </form>
+  </section>
+{% else %}
+  <form method="post" class="personal-panel personal-stack" aria-label="اطلاعات درخواست مرخصی">
+    {% csrf_token %}
+    {% if not has_workflows %}
+      <p class="personal-notice personal-notice-warning">ثبت مرخصی پس از فعال شدن گردش تأیید توسط مدیر سامانه در دسترس است.</p>
+    {% endif %}
+    {{ form.non_field_errors }}
+    {% for field in form.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+    <fieldset class="personal-field"{% if form.leave_type.errors %} aria-describedby="{{ form.leave_type.auto_id }}_error"{% endif %}>
+      <legend>{{ form.leave_type.label }}</legend>
+      <div class="personal-choices">
+        {% for option in form.leave_type %}
+          <label for="{{ option.id_for_label }}">
+            {{ option.tag }}<span>{{ option.choice_label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+      {{ form.leave_type.errors }}
+    </fieldset>
+    <div class="personal-date-fields">
+      <div class="personal-field">
+        {{ form.start_date.label_tag }}
+        {{ form.start_date }}
+        {{ form.start_date.errors }}
+      </div>
+      <div class="personal-field">
+        {{ form.days.label_tag }}
+        {{ form.days }}
+        {{ form.days.errors }}
+      </div>
+    </div>
+    <p class="personal-meta" id="{{ form.days.auto_id }}_helptext">{{ form.days.help_text }}</p>
+    <div class="personal-field">
+      <label for="{{ form.description.id_for_label }}">{{ form.description.label }} <small>اختیاری</small></label>
+      {{ form.description }}
+      {{ form.description.errors }}
+    </div>
+    <div class="personal-actions">
+      <button type="submit" class="btn btn-primary" name="action" value="preview"{% if not has_workflows %} disabled{% endif %}>
+        بازبینی درخواست <i class="fas fa-arrow-left" aria-hidden="true"></i>
+      </button>
+    </div>
+  </form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "attendance/personal_base.html" %}
+{% load attendance_dates tz %}
+{% block personal_subheading %}
+  <p>{{ user.get_full_name|default:user.username }}</p>
+{% endblock %}
+{% block personal_action %}{% include "attendance/leave_link.html" %}{% endblock %}
+{% block personal_content %}
+<section class="personal-stack" aria-labelledby="personal-history-title">
+  <div class="personal-section-title">
+    <h2 id="personal-history-title">تاریخچهٔ تردد</h2>
+    {% if page.object_list %}<span class="personal-meta">{{ page.paginator.count }} ثبت</span>{% endif %}
+  </div>
+  <nav class="personal-toggle" aria-label="منبع ثبت تردد">
+    <a href="?source=device"{% if source == "device" %} aria-current="page"{% endif %}>دستگاه حضور و غیاب</a>
+    <a href="?source=site"{% if source == "site" %} aria-current="page"{% endif %}>ورود و خروج سایت</a>
+  </nav>
+  {% if page.object_list %}
+    <ul class="personal-feed">
+      {% for event in page %}
+        <li class="personal-row">
+          {% if source == "device" %}
+            <span class="personal-icon"><i class="fas fa-id-card" aria-hidden="true"></i></span>
+          {% elif event.is_entry %}
+            <span class="personal-icon"><i class="fas fa-sign-in-alt" aria-hidden="true"></i></span>
+          {% else %}
+            <span class="personal-icon"><i class="fas fa-sign-out-alt" aria-hidden="true"></i></span>
+          {% endif %}
+          <div class="personal-row-body">
+            {% if source == "device" %}
+              <strong>ثبت دستگاه</strong>
+              <p class="personal-meta"><bdi class="personal-device">{{ event.device_id }}</bdi></p>
+            {% else %}
+              <strong>{% if event.is_entry %}ورود{% else %}خروج{% endif %}</strong>
+              <p class="personal-meta">{{ event.location.name }}</p>
+            {% endif %}
+          </div>
+          <div class="personal-row-date">
+            {% localtime off %}
+              <strong><bdi>{{ event.local_time|date:"H:i:s" }}</bdi></strong>
+              <span class="personal-meta"><bdi>{{ event.local_time|jalali }}</bdi></span>
+            {% endlocaltime %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    {% include "attendance/pagination.html" %}
+  {% else %}
+    <div class="personal-empty">
+      <span class="personal-icon"><i class="fas fa-clock" aria-hidden="true"></i></span>
+      {% if source == "device" and not linked %}
+        <p>برای نمایش تردد دستگاه، مدیر سامانه باید شناسهٔ پرسنلی را به حساب شما وصل کند.</p>
+      {% else %}
+        <p>هنوز ترددی ثبت نشده است.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

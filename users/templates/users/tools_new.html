@@ -217,6 +217,18 @@
   </div>
 
   <div class="card" id="toolsCard">
+    {% if show_attendance %}
+    <a href="{% url 'attendance:dashboard' %}" class="item-row" data-category="گزارش‌ها">
+      <div class="item-icon" aria-hidden="true">📊</div>
+      <div class="item-main">
+        <div class="item-title">مدیریت تردد</div>
+        <div class="item-content">مشاهدهٔ گزارش و تاریخچهٔ تردد کارکنان</div>
+        <div class="category-tag">گزارش‌ها</div>
+      </div>
+      <div class="item-arrow" aria-hidden="true">←</div>
+    </a>
+    {% endif %}
+    {% if show_other_tools %}
     <a href="{% url 'send_named_sms' %}" class="item-row">
       <div class="item-main">
         <div class="item-title">ارسال پیامک</div>
@@ -238,6 +250,7 @@
       </div>
       <div class="item-arrow" aria-hidden="true">←</div>
     </a>
+    {% endif %}
     {% for post in tools %}
     <a href="{{ post.slug }}"
        class="item-row {% if post.title == 'Snapp' %}snapp{% endif %}"

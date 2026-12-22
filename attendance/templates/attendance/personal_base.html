@@ -1,0 +1,35 @@
+{% extends "attendance/base.html" %}
+{% load static %}
+{% block title %}تردد و مرخصی من | سکه طلا{% endblock %}
+{% block report %}
+<link rel="stylesheet" href="{% static 'attendance/personal.css' %}">
+{% with route=request.resolver_match.url_name %}
+<div class="personal-app" dir="rtl">
+  <header class="personal-header">
+    {% block personal_back %}{% endblock %}
+    <h1>{% block personal_heading %}ترددهای من{% endblock %}</h1>
+    {% block personal_subheading %}{% endblock %}
+  </header>
+  <nav class="personal-nav" aria-label="تردد و مرخصی من">
+    <a href="{% url 'attendance:personal' %}"{% if route == 'personal' %} aria-current="page"{% endif %}>
+      <i class="fas fa-clock" aria-hidden="true"></i><span>ترددها</span>
+    </a>
+    <a href="{% url 'attendance:leave_list' %}"{% if route == 'leave_list' %} aria-current="page"{% elif route == 'leave_create' or route == 'leave_detail' and leave.owner_id == user.pk %} aria-current="true"{% endif %}>
+      <i class="fas fa-calendar-alt" aria-hidden="true"></i><span>درخواست‌ها</span>
+    </a>
+    <a href="{% url 'attendance:leave_inbox' %}"{% if route == 'leave_inbox' %} aria-current="page"{% elif route == 'leave_detail' and leave.owner_id != user.pk %} aria-current="true"{% endif %}>
+      <i class="fas fa-inbox" aria-hidden="true"></i><span>کارتابل</span>
+    </a>
+  </nav>
+  <div class="personal-content">
+    {% if messages %}
+      <div class="personal-notice" role="status">
+        {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block personal_action %}{% endblock %}
+    {% block personal_content %}{% endblock %}
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

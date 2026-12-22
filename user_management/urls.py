@@ -11,8 +11,12 @@ from users.views import CustomLoginView, ResetPasswordView, ChangePasswordView
 
 from users.forms import LoginForm
 from django.conf import settings
+from attendance import api as attendance_api
 
 urlpatterns = [
+    path('v1/devices/<uuid:device_id>/attendance/batch', attendance_api.receive_batch, name='attendance-batch'),
+    path('healthz', attendance_api.health, name='healthz'),
+    path('attendance/', include('attendance.urls')),
     path('admin/', admin.site.urls),
 
     

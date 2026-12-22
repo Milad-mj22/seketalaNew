@@ -95,6 +95,7 @@ INSTALLED_APPS = [
     'StoneFlow',
     'mines',
     'dashboard',
+    'attendance',
     'utils',
     'cameras',
     'DataAnalysis',

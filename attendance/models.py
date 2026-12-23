@@ -2,6 +2,7 @@ from datetime import timezone
 from uuid import uuid4
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.timezone import is_naive
 
@@ -65,7 +66,39 @@ class AttendanceAccount(models.Model):
         verbose_name_plural = "اتصال ترددها به حساب‌ها"
 
     def __str__(self):
-        return str(self.user)
+        name = self.user.get_full_name()
+        return f"{name} ({self.user.get_username()})" if name else self.user.get_username()
+
+    def clean(self):
+        if AttendanceIdentity.objects.filter(employee_id=self.employee_id).exclude(account=self.pk).exists():
+            raise ValidationError({"employee_id": "این شناسه به حساب دیگری متصل است."})
+
+
+class AttendanceIdentity(models.Model):
+    employee_id = models.UUIDField("شناسهٔ پرسنلی دستگاه", primary_key=True)
+    account = models.ForeignKey(AttendanceAccount, on_delete=models.CASCADE, related_name="identities")
+
+    class Meta:
+        verbose_name = "شناسهٔ دستگاه برای حساب تردد"
+        verbose_name_plural = "شناسه‌های دستگاه برای حساب‌های تردد"
+
+    def clean(self):
+        if AttendanceAccount.objects.filter(employee_id=self.employee_id).exclude(pk=self.account_id).exists():
+            raise ValidationError({"employee_id": "این شناسه به حساب دیگری متصل است."})
+
+
+class AttendanceInvitation(models.Model):
+    account = models.OneToOneField(AttendanceAccount, on_delete=models.CASCADE, related_name="invitation")
+    mobile = models.CharField("موبایل", max_length=11, unique=True)
+    code_hash = models.CharField(max_length=128, blank=True, editable=False)
+    expires_at = models.DateTimeField("انقضای کد", null=True, editable=False)
+    sent_at = models.DateTimeField("ارسال پیامک", null=True, editable=False)
+    activated_at = models.DateTimeField("فعال‌سازی", null=True, editable=False)
+    attempts = models.PositiveSmallIntegerField(default=0, editable=False)
+
+    class Meta:
+        verbose_name = "دعوت ورود اولیه به تردد"
+        verbose_name_plural = "دعوت‌های ورود اولیه به تردد"
 
 
 class LeaveType(models.TextChoices):
@@ -77,6 +110,30 @@ class LeaveType(models.TextChoices):
 class LeaveRole(models.TextChoices):
     APPROVER = "approver", "تأییدکننده"
     OBSERVER = "observer", "در جریان"
+
+
+class LeaveQuota(models.Model):
+    limit_help = "فیلد خالی برای کاربر یعنی استفاده از سهمیهٔ پیش‌فرض و در تنظیم پیش‌فرض یعنی بدون سقف. صفر یعنی عدم مجوز مرخصی."
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True,
+        verbose_name="کاربر", help_text="برای تعیین سهمیهٔ پیش‌فرض همهٔ کاربران، این فیلد را خالی بگذارید.",
+    )
+    monthly_days = models.PositiveIntegerField("سقف ماهانه (روز)", null=True, blank=True, help_text=limit_help)
+    yearly_days = models.PositiveIntegerField("سقف سالانه (روز)", null=True, blank=True, help_text=limit_help)
+
+    class Meta:
+        verbose_name = "سهمیهٔ مرخصی"
+        verbose_name_plural = "سهمیه‌های مرخصی"
+        constraints = [
+            models.UniqueConstraint(
+                models.Value(1), condition=models.Q(user__isnull=True), name="leave_single_default_quota",
+                violation_error_message="سهمیهٔ پیش‌فرض قبلاً تعریف شده است. همان مورد را ویرایش کنید.",
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.user) if self.user_id else "پیش‌فرض همهٔ کاربران"
 
 
 class LeaveWorkflow(models.Model):

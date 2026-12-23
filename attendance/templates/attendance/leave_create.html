@@ -14,6 +14,7 @@
       {% for field in form %}{{ field.as_hidden }}{% endfor %}
       <button type="submit" class="btn btn-primary" name="action" value="confirm">تأیید و ثبت درخواست</button>
       <button type="submit" class="btn btn-outline-primary" name="action" value="edit">ویرایش اطلاعات</button>
+      <a class="btn btn-outline-danger" href="{% url 'attendance:leave_list' %}">انصراف</a>
     </form>
   </section>
 {% else %}

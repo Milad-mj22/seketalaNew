@@ -22,6 +22,13 @@
     {% include "attendance/leave_status.html" with item=leave %}
   </div>
   {% include "attendance/leave_summary.html" %}
+  {% if can_delete %}
+    <form method="post" action="{% url 'attendance:leave_delete' leave.pk %}" class="personal-actions"
+          onsubmit="return confirm('درخواست مرخصی حذف شود؟');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-danger">حذف درخواست</button>
+    </form>
+  {% endif %}
 </section>
 {% if current %}
   <section class="personal-panel personal-stack">

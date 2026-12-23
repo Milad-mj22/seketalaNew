@@ -1,4 +1,5 @@
 import json
+import re
 import sqlite3
 from secrets import compare_digest
 from time import sleep
@@ -11,7 +12,9 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_safe
 
+from .enrollment import enroll_employee
 from .models import AttendanceRecord, Device
+from .onboarding import send_invitation
 from .protocol import TOKEN_PATTERN, parse_timestamp, parse_uuid, token_digest
 
 
@@ -43,6 +46,20 @@ def parse_employee_name(value):
     return value.strip()
 
 
+def parse_employee_details(row):
+    mobile = row.get("employee_mobile")
+    if not isinstance(mobile, str) or not re.fullmatch(r"09[0-9]{9}", mobile):
+        return None
+    try:
+        first_name = parse_employee_name(row.get("employee_first_name"))
+        last_name = parse_employee_name(row.get("employee_last_name"))
+    except ValueError:
+        return None
+    if not (1 <= len(first_name) <= 80 and 1 <= len(last_name) <= 80):
+        return None
+    return {"first_name": first_name, "last_name": last_name, "mobile": mobile}
+
+
 def store_batch(device_id, digest, records):
     with transaction.atomic(durable=True):
         # A first-statement write avoids SQLite read-lock upgrades and serializes
@@ -51,14 +68,19 @@ def store_batch(device_id, digest, records):
             return None
 
         acknowledged = set()
-        for record_id, (fields, employee_name) in sorted(records.items()):
+        invitations = set()
+        for record_id, (fields, employee_name, employee_details) in sorted(records.items()):
             defaults = {**fields, "employee_name": employee_name}
             record, created = AttendanceRecord.objects.get_or_create(id=record_id, defaults=defaults)
             if created or record.matches(**fields):
                 acknowledged.add(record_id)
                 if not created and employee_name and not record.employee_name:
                     AttendanceRecord.objects.filter(id=record_id, employee_name="").update(employee_name=employee_name)
-        return [str(record_id) for record_id in records if record_id in acknowledged]
+                if employee_details:
+                    invitation_id = enroll_employee(fields["employee_id"], **employee_details)
+                    if invitation_id is not None:
+                        invitations.add(invitation_id)
+        return [str(record_id) for record_id in records if record_id in acknowledged], invitations
 
 
 def retry_sqlite_lock(operation, *args):
@@ -117,6 +139,7 @@ def receive_batch(request, device_id):
                         "occurred_at": parse_timestamp(row["occurred_at"]),
                     },
                     parse_employee_name(row.get("employee_name", "")),
+                    parse_employee_details(row),
                 ),
             )
             for row in records
@@ -128,9 +151,12 @@ def receive_batch(request, device_id):
         return JsonResponse({"error": "duplicate_ids_in_request"}, status=400)
     if not by_id:
         return JsonResponse({"acknowledged_ids": []})
-    acknowledged = retry_sqlite_lock(store_batch, device_id, digest, by_id)
-    if acknowledged is None:
+    stored = retry_sqlite_lock(store_batch, device_id, digest, by_id)
+    if stored is None:
         return unauthorized()
+    acknowledged, invitations = stored
+    for invitation_id in sorted(invitations):
+        retry_sqlite_lock(send_invitation, invitation_id)
     return JsonResponse({"acknowledged_ids": acknowledged})
 
 

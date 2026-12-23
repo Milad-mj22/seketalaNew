@@ -9,10 +9,24 @@
     <p class="dashboard-muted"><bdi>{{ employee_id }}</bdi></p>
   </div>
   {% url 'admin:attendance_attendanceaccount_add' as link_account_url %}
-  {% if link_account_url and perms.attendance.add_attendanceaccount %}
-    <a class="btn btn-outline-secondary" href="{{ link_account_url }}?employee_id={{ employee_id }}">اتصال شناسه به حساب</a>
-  {% endif %}
+  {% url 'admin:attendance_attendanceidentity_add' as link_identity_url %}
+  <div>
+    {% if not linked_account and perms.attendance.add_attendanceaccount and perms.auth.add_user %}
+      <a class="btn btn-primary" href="{% url 'attendance:invite_employee' employee_id %}">ساخت حساب و ارسال دعوت</a>
+    {% endif %}
+    {% if not linked_account and link_account_url and perms.attendance.add_attendanceaccount %}
+      <a class="btn btn-outline-secondary" href="{{ link_account_url }}?employee_id={{ employee_id }}">اتصال شناسه به حساب</a>
+    {% endif %}
+    {% if not linked_account and link_identity_url and perms.attendance.add_attendanceidentity %}
+      <a class="btn btn-outline-secondary" href="{{ link_identity_url }}?employee_id={{ employee_id }}">اتصال شناسه به حساب تردد موجود</a>
+    {% endif %}
+  </div>
 </header>
+{% if messages %}
+  <div class="dashboard-card" role="status">
+    {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+  </div>
+{% endif %}
 <section class="dashboard-card">
   <form method="post" class="attendance-form" action="{% url 'attendance:update_name' employee_id %}">
     {% csrf_token %}

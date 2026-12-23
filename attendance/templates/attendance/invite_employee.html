@@ -1,0 +1,24 @@
+{% extends "attendance/base.html" %}
+{% load static %}
+{% block title %}دعوت کارمند به سامانهٔ تردد{% endblock %}
+{% block report %}
+<link rel="stylesheet" href="{% static 'attendance/personal.css' %}">
+<div class="personal-app" dir="rtl">
+  <header class="personal-header">
+    <a class="personal-back" href="{% url 'attendance:employee' employee_id %}">بازگشت به تردد کارمند</a>
+    <h1>دعوت کارمند به سامانهٔ تردد</h1>
+  </header>
+  <form method="post" class="personal-panel personal-stack">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="personal-field">
+        {{ field.label_tag }}
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">ساخت حساب و ارسال دعوت</button>
+  </form>
+</div>
+{% endblock %}

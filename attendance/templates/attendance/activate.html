@@ -1,0 +1,27 @@
+{% extends "attendance/base.html" %}
+{% load static %}
+{% block title %}فعال‌سازی حساب تردد | سکه طلا{% endblock %}
+{% block report %}
+<link rel="stylesheet" href="{% static 'attendance/personal.css' %}">
+<div class="personal-app" dir="rtl">
+  <header class="personal-header">
+    <h1>فعال‌سازی حساب تردد</h1>
+  </header>
+  <form method="post" class="personal-panel personal-stack">
+    {% csrf_token %}
+    <p>نام کاربری و کد پیامک را وارد کنید. برای ورودهای بعدی رمز عبور جدید تعیین کنید.</p>
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="personal-field">
+        {{ field.label_tag }}
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div class="personal-actions">
+      <button type="submit" class="btn btn-primary">فعال‌سازی و ورود</button>
+      <a href="{% url 'login' %}" class="btn btn-outline-primary">ورود به حساب فعال</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

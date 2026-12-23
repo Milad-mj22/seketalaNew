@@ -2,6 +2,7 @@ from uuid import uuid4
 
 from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import HttpResponseBadRequest
@@ -13,9 +14,10 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 from users.models import EntryExitLog
 
 from .leave_forms import LeaveDecisionForm, LeaveRequestForm
-from .leave_workflow import UnavailableWorkflow, decide_leave, submit_leave
-from .models import AttendanceAccount, AttendanceRecord, LeaveRequest, LeaveRole, LeaveStep, LeaveWorkflow, as_utc
-from .reports import PAGE_SIZE, report_timezone
+from .leave_quota import validate_leave_quota
+from .leave_workflow import UnavailableWorkflow, decide_leave, delete_pending_leave, submit_leave
+from .models import AttendanceAccount, LeaveRequest, LeaveRole, LeaveStep, LeaveWorkflow, as_utc
+from .reports import PAGE_SIZE, employee_records, report_timezone
 
 
 personal_access = user_passes_test(lambda user: user.is_authenticated and user.is_active)
@@ -34,7 +36,7 @@ def history(request):
     if source == "site":
         events = EntryExitLog.objects.filter(user=request.user).select_related("location").order_by("-timestamp", "-pk")
     else:
-        events = AttendanceRecord.objects.filter(employee_id=employee_id).order_by("-occurred_at", "-pk")
+        events = employee_records(employee_id).order_by("-occurred_at", "-pk")
 
     page = Paginator(events, PAGE_SIZE).get_page(request.GET.get("page"))
     for event in page:
@@ -70,9 +72,15 @@ def leave_create(request):
             values = form.cleaned_data
             if action == "preview":
                 if LeaveWorkflow.objects.filter(leave_type=values["leave_type"], enabled=True).exists():
-                    context["preview"] = LeaveRequest(**{
+                    preview = LeaveRequest(owner=request.user, **{
                         key: value for key, value in values.items() if key != "submission_id"
                     })
+                    try:
+                        validate_leave_quota(preview)
+                    except ValidationError as error:
+                        form.add_error("days", error)
+                    else:
+                        context["preview"] = preview
                 else:
                     form.add_error("leave_type", "گردش تأیید برای این نوع مرخصی هنوز فعال نشده است.")
             else:
@@ -80,6 +88,8 @@ def leave_create(request):
                     leave = submit_leave(request.user, **values)
                 except UnavailableWorkflow as error:
                     form.add_error("leave_type", str(error))
+                except ValidationError as error:
+                    form.add_error("days", error)
                 else:
                     return redirect("attendance:leave_detail", leave_id=leave.pk)
     else:
@@ -112,7 +122,22 @@ def leave_detail(request, leave_id):
         step for step in steps
         if step.assignee_id == request.user.pk and step.status == LeaveStep.Status.PENDING
     ), None)
-    return render(request, "attendance/leave_detail.html", {"leave": leave, "steps": steps, "current": current})
+    return render(request, "attendance/leave_detail.html", {
+        "leave": leave, "steps": steps, "current": current,
+        "can_delete": leave.owner_id == request.user.pk and leave.status == LeaveRequest.Status.PENDING,
+    })
+
+
+@never_cache
+@personal_access
+@require_POST
+def leave_delete(request, leave_id):
+    leave = get_object_or_404(LeaveRequest, pk=leave_id, owner=request.user)
+    if delete_pending_leave(leave, owner=request.user):
+        messages.success(request, "درخواست مرخصی حذف شد.")
+        return redirect("attendance:leave_list")
+    messages.info(request, "فقط درخواست‌های در انتظار تأیید را می‌توانید حذف کنید.")
+    return redirect("attendance:leave_detail", leave_id=leave_id)
 
 
 @never_cache

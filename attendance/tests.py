@@ -16,10 +16,11 @@ from django.db import DatabaseError, close_old_connections, connection
 from django.test import Client, TestCase, TransactionTestCase
 from django.urls import reverse
 
+from otp_manager.models import SMS_Service
 from users.models import Tools, jobs
 
 from .api import MAX_BODY_SIZE
-from .models import AttendanceRecord, Device, EmployeeName, as_utc
+from .models import AttendanceAccount, AttendanceIdentity, AttendanceInvitation, AttendanceRecord, Device, EmployeeName, as_utc
 from .protocol import token_digest
 
 
@@ -56,6 +57,101 @@ class DeviceAPITests(TransactionTestCase):
     def assert_api_error(self, response, status, code):
         self.assertEqual(response.status_code, status)
         self.assertEqual(response.json(), {"error": code})
+
+    def test_onboarding_sends_one_code_and_activates_with_new_password(self):
+        SMS_Service.objects.create(sms_panel="SMS.IR", api_key="test-key")
+        record = event(
+            employee_name="علی رضایی", employee_first_name="علی", employee_last_name="رضایی",
+            employee_mobile="09123456789",
+        )
+        with patch("attendance.onboarding.requests.post") as send:
+            send.return_value.ok = True
+            send.return_value.json.return_value = {"status": 1}
+            for _ in range(2):
+                response = post_batch(self.client, self.device, self.token, [record])
+                self.assertEqual(response.json(), {"acknowledged_ids": [record["id"]]})
+        send.assert_called_once()
+        payload = send.call_args.kwargs["json"]
+        invitation = AttendanceInvitation.objects.get()
+        username = invitation.account.user.username
+        code = next(item["value"] for item in payload["parameters"] if item["name"] == "PASSWORD")
+        self.assertEqual(payload, {
+            "mobile": record["employee_mobile"], "templateId": 245604,
+            "parameters": [
+                {"name": "USERNAME", "value": username},
+                {"name": "PASSWORD", "value": code},
+                {"name": "LINK", "value": "seketalamanager.ir/a"},
+            ],
+        })
+        self.assertNotEqual(invitation.code_hash, code)
+        self.assertFalse(self.client.login(username=username, password=code))
+
+        url = reverse("attendance:activate")
+        self.assertRedirects(
+            self.client.get(reverse("attendance-activation-link"), secure=True),
+            f"https://seketalamanager.ir{url}", fetch_redirect_response=False,
+        )
+        self.assertContains(self.client.get(url, secure=True), "فعال‌سازی حساب تردد")
+        password = "Permanent-django-test-P4ss"
+        data = {"username": username, "code": code, "new_password1": password, "new_password2": password}
+        self.assertRedirects(self.client.post(url, data, secure=True), reverse("attendance:personal"))
+        invitation.refresh_from_db()
+        self.assertIsNotNone(invitation.activated_at)
+        self.assertEqual(invitation.code_hash, "")
+
+        self.client.logout()
+        self.assertContains(self.client.post(url, data, secure=True), "کد یا نام کاربری معتبر نیست.")
+        self.assertFalse(self.client.login(username=username, password=code))
+        self.assertTrue(self.client.login(username=username, password=password))
+
+    def test_identity_collision_and_manual_link_across_devices(self):
+        name = {"employee_name": "علی رضایی", "employee_first_name": "علی", "employee_last_name": "رضایی"}
+        first_record = event(**name, employee_mobile="09123456789")
+        duplicate_person = event(**name, employee_mobile=first_record["employee_mobile"])
+        different_person = event(**name, employee_mobile="09123456780")
+        other_device = uuid4()
+        other_token = issue(other_device)
+        with patch("attendance.api.send_invitation"):
+            post_batch(self.client, self.device, self.token, [first_record])
+            post_batch(self.client, other_device, other_token, [duplicate_person, different_person])
+        first = AttendanceAccount.objects.get(employee_id=first_record["employee_id"])
+        self.assertEqual(AttendanceAccount.objects.count(), 2)
+        self.assertFalse(AttendanceAccount.objects.filter(employee_id=duplicate_person["employee_id"]).exists())
+        self.assertEqual(AttendanceRecord.objects.count(), 3)
+
+        AttendanceIdentity.objects.create(account=first, employee_id=duplicate_person["employee_id"])
+        self.client.force_login(first.user, backend="django.contrib.auth.backends.ModelBackend")
+        history = self.client.get(reverse("attendance:personal"), secure=True)
+        self.assertEqual({str(row.pk) for row in history.context["page"]}, {first_record["id"], duplicate_person["id"]})
+
+        staff = get_user_model().objects.create_user(username="attendance-staff", is_staff=True)
+        self.client.force_login(staff)
+        report = self.client.get(reverse("attendance:dashboard"), secure=True)
+        self.assertEqual(report.context["people"], 2)
+        canonical = next(row for row in report.context["page"] if row["employee_id"] == first.employee_id)
+        self.assertEqual(canonical["visits"], 2)
+        detail = self.client.get(reverse("attendance:employee", args=[duplicate_person["employee_id"]]), secure=True)
+        self.assertEqual(detail.context["employee_id"], first.employee_id)
+        self.assertEqual(detail.context["page"].paginator.count, 2)
+
+    def test_staff_can_invite_from_an_existing_legacy_record_with_permissions(self):
+        record = event(employee_name="علی رضایی")
+        post_batch(self.client, self.device, self.token, [record])
+        self.assertFalse(AttendanceAccount.objects.exists())
+        url = reverse("attendance:invite_employee", args=[record["employee_id"]])
+        data = {"first_name": "علی", "last_name": "رضایی", "mobile": "۰۹۱۲۳۴۵۶۷۸۹"}
+
+        users = get_user_model().objects
+        self.client.force_login(users.create_user(username="report-staff", is_staff=True))
+        self.assertEqual(self.client.post(url, data, secure=True).status_code, 403)
+        self.client.force_login(users.create_superuser(username="onboarding-admin"))
+        with patch("attendance.activation.send_invitation", return_value=True) as send:
+            response = self.client.post(url, data, secure=True)
+            self.assertRedirects(response, reverse("attendance:employee", args=[record["employee_id"]]))
+            invitation = AttendanceInvitation.objects.get()
+            send.assert_called_once_with(invitation.pk)
+        self.assertEqual(invitation.mobile, "09123456789")
+        self.assertEqual(str(invitation.account.employee_id), record["employee_id"])
 
     def test_scoped_bearer_connection_and_rotation(self):
         self.assertRegex(self.token, r"^[A-Za-z0-9_-]{43}$")

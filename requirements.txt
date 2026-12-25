@@ -1,5 +1,4 @@
-﻿aiohappyeyeballs
-# aiohttp
+﻿# aiohttp
 aiosignal
 amqp
 annotated-types

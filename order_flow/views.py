@@ -16,10 +16,8 @@ from decimal import Decimal
 
 
 CENTER_KITCHEN = 'مرکزی'
-CENTER_KITCHEN_OBJ = Warehouse.objects.filter(name=CENTER_KITCHEN).first()
 
 TEMP_FOOD_KITCHEN = 'خاقانی'
-TEMP_FOOD_KITCHEN_OBJ = Warehouse.objects.filter(name=TEMP_FOOD_KITCHEN).first()
 
 
 
@@ -228,13 +226,14 @@ def section2_view(request, order_id):
                 )
 
 
+                center_kitchen = Warehouse.objects.filter(name=CENTER_KITCHEN).first()
                 for i in range(len(material_names)):
                     material = get_object_or_404(raw_material, name=material_names[i])
-                    quntity_material = get_total_quantity(material=material, warehouse=CENTER_KITCHEN_OBJ)
+                    quntity_material = get_total_quantity(material=material, warehouse=center_kitchen)
 
                     inventory, _ = Inventory.objects.get_or_create(
                         inventory_raw_material=material,
-                        warehouse=CENTER_KITCHEN_OBJ
+                        warehouse=center_kitchen
                     )
 
                     value = Decimal(round(float(material_sent[i]), 5))
@@ -319,6 +318,7 @@ def section3_view(request,order_id):
                     confirmed_by = user_profile
                 )
                 materials_data = []
+                temp_food_kitchen = Warehouse.objects.filter(name=TEMP_FOOD_KITCHEN).first()
                 for i in range(len(material_names)):
                     material = get_object_or_404(raw_material, name= material_names[i])  # Find material by name
                     
@@ -328,7 +328,7 @@ def section3_view(request,order_id):
 
                         food_inventory, _ = Inventory.objects.get_or_create(
                             inventory_raw_material=material,
-                            warehouse=TEMP_FOOD_KITCHEN_OBJ
+                            warehouse=temp_food_kitchen
                         )
 
                         status, message = food_inventory.add_stock(

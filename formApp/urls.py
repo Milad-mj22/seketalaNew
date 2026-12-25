@@ -1,6 +1,7 @@
-
+﻿
 from django.urls import path
 from . import views
+from .nightly_analysis_views import nightly_analysis
 
 urlpatterns = [
     path('create/', views.create_form, name='create_form'),
@@ -16,6 +17,7 @@ urlpatterns = [
     path('form/<int:form_id>/', views.form_detail, name='form_detail'),
     
     path('nightforms/', views.NightlyFormListView.as_view(), name='nightly_forms_list'),
+    path('nightforms/analysis/', nightly_analysis, name='nightly_analysis'),
     path('nightforms/download/<int:form_id>/', views.download_excel, name='download_excel'),
 
 

@@ -1,0 +1,113 @@
+{% extends "users/base.html" %}
+{% load static custom_filters dashboard_numbers %}
+{% block title %}تحلیل شبانه و پیشنهاد پخت{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'dashboard/overview.css' %}">
+<div class="dashboard-overview" dir="rtl">
+  <header class="ui-page-heading">
+    <h1>تحلیل شبانه و پیشنهاد پخت</h1>
+    <a href="{% url 'nightly_forms_list' %}">بازگشت به فرم‌های شب</a>
+  </header>
+
+  <section class="dashboard-card dashboard-nightly-card">
+    <div class="dashboard-section-heading">
+      <h2>پیشنهاد پخت فردا · <bdi>{{ target|jalali_ui_date|dashboard_digits }}</bdi></h2>
+      {% if perms.formApp.add_nightlydemandevent or perms.formApp.change_nightlydemandevent %}
+        <a href="{% url 'admin:formApp_nightlydemandevent_changelist' %}">ثبت خبر یا رویداد مؤثر بر فروش</a>
+      {% endif %}
+    </div>
+    <p class="dashboard-muted">
+      {% if holiday is None %}تعطیلات رسمی این سال هنوز در سامانه ثبت نشده است.
+      {% elif holiday %}فردا طبق <a href="{{ holiday_source }}">تقویم رسمی</a> تعطیل است.
+      {% else %}برای فردا در <a href="{{ holiday_source }}">تقویم رسمی</a> تعطیلی مناسبتی ثبت نشده است.
+      {% endif %}
+      {% if latest_data %}آخرین روز کامل با فاکتور ثبت‌شده: <bdi>{{ latest_data|jalali_ui_date|dashboard_digits }}</bdi>.{% endif %}
+    </p>
+    <p class="dashboard-muted">
+      {% if event %}
+        خبر / رویداد: {% if event.source_url %}<a href="{{ event.source_url }}">{{ event.title }}</a>{% else %}{{ event.title }}{% endif %}
+        · تعدیل ثبت‌شده: <bdi>{{ event.adjustment_percent|dashboard_digits }}٪</bdi>
+      {% else %}خبری برای فردا ثبت نشده است؛ پیشنهاد پخت بدون تغییر ناشی از خبر محاسبه شده است.{% endif %}
+    </p>
+    {% if prediction %}
+      <p class="dashboard-muted"><strong>مبنای پیشنهاد:</strong> فروش {{ sample|length|dashboard_digits }} روز گذشته که
+        {% if method == 'holiday' %}تعطیل رسمی بوده‌اند{% elif method == 'weekday' %}هم‌روز هفته و از نظر تعطیلی مشابه فردا بوده‌اند{% elif method == 'weekday_fallback' %}در همان روز هفته بوده‌اند (نمونهٔ هم‌نوع از نظر تعطیلی کافی نبود){% else %}از آخرین روزهای فروش انتخاب شده‌اند (نمونهٔ مشابه کافی نبود){% endif %}.
+        هدف فروش از مقدار میانی این نمونه‌ها به دست می‌آید؛ مرحلهٔ اول به روزهای کم‌فروش و ذخیرهٔ اضافه به روزهای پرفروش نزدیک‌تر است.</p>
+      <p><strong>روش اجرا</strong></p>
+      <ol class="dashboard-production-steps">
+        <li><strong>پخت اول:</strong> مقدار ستون «مرحلهٔ اول» را متناسب با سفارش‌ها در چند نوبت بپزید. مواد دو ستون ذخیره را آماده، اما نپخته نگه دارید.</li>
+        <li><strong>اگر فروش سریع‌تر شد:</strong> اگر غذای آماده تا پایان زمان پخت نوبت بعد کافی نیست، از ذخیرهٔ عادی به‌اندازهٔ نیاز بپزید. فقط اگر فروش سریع ادامه داشت، سراغ ذخیرهٔ روز شلوغ بروید.</li>
+        <li><strong>نزدیک پایان سرویس:</strong> فقط برای سفارش‌های قطعی غذای اضافه بپزید.</li>
+      </ol>
+      <details class="dashboard-chart-details"><summary>تاریخ‌های مبنای برآورد</summary>
+        <p>{% for day in sample %}<bdi>{{ day|jalali_ui_date|dashboard_digits }}</bdi>{% if not forloop.last %}، {% endif %}{% endfor %}</p>
+      </details>
+      <div class="dashboard-table-wrap"><table class="dashboard-table">
+        <thead><tr><th scope="col">غذا</th><th scope="col">هدف فروش (عدد)</th><th scope="col">مرحلهٔ اول (عدد)</th><th scope="col">ذخیرهٔ عادی، نپخته (عدد)</th><th scope="col">ذخیرهٔ اضافهٔ روز شلوغ، نپخته (عدد)</th><th scope="col">دلیل و محاسبه</th></tr></thead>
+        <tbody>{% for row in prediction %}
+          <tr><td>{{ row.name }}</td><td>{{ row.quantity|dashboard_digits }}</td><td><strong>{{ row.initial|dashboard_digits }}</strong></td><td>{{ row.regular_reserve|dashboard_digits }}</td><td>{{ row.busy_reserve|dashboard_digits }}</td>
+            <td>
+              <details class="dashboard-forecast-reason">
+                <summary>{% if not row.quantity %}چرا هدف صفر است؟{% elif not row.initial %}چرا پخت اول صفر است؟{% else %}این عدد چطور به‌دست آمد؟{% endif %}</summary>
+                <p>در {{ row.selling_days|dashboard_digits }} روز از {{ row.observations|length|dashboard_digits }} روز مشابه برای این غذا فروش ثبت شده است.</p>
+                {% if not row.selling_days %}
+                  <p>در هیچ‌یک از روزهای مشابه فروش ثبت نشده؛ بنابراین پخت اولیه پیشنهاد نمی‌شود. این لزوماً به معنی نبود تقاضا نیست: ممکن است غذا عرضه نشده باشد.</p>
+                {% elif not row.quantity %}
+                  <p>با وجود فروش در بعضی روزها، میانه صفر است. پخت از پیش پیشنهاد نمی‌شود؛ برای سفارش قطعی می‌توان جداگانه تصمیم گرفت.</p>
+                {% elif not row.initial %}
+                  <p>در نمونه‌های کم‌فروش مقدار فروش صفر است؛ پس پخت از پیش پیشنهاد نمی‌شود، اما برای سفارش‌ها ذخیرهٔ نپخته در نظر گرفته شده است.</p>
+                {% endif %}
+                <p>تعداد فروش به‌ترتیب از کم به زیاد: {% for amount in row.ordered_amounts %}{{ amount|dashboard_digits }}{% if not forloop.last %}، {% endif %}{% endfor %}.</p>
+                <ul>
+                  <li>هدف فروش: میانهٔ نمونه‌ها <strong>{{ row.baseline|dashboard_digits }}</strong>{% if event %}، پس از تعدیل {{ event.adjustment_percent|dashboard_digits }}٪ و گرد کردن رو به بالا{% elif row.baseline != row.quantity %}، گرد شده رو به بالا{% endif %} ← <strong>{{ row.quantity|dashboard_digits }} عدد</strong>.</li>
+                  <li>مرحلهٔ اول: مقدار جایگاه {{ row.lower_rank|dashboard_digits }} در فهرست مرتب‌شده، یعنی {{ row.lower|dashboard_digits }}{% if event %}، پس از تعدیل و گرد کردن{% endif %} ← {{ row.initial|dashboard_digits }} عدد.</li>
+                  <li>ذخیرهٔ عادی: هدف فروش منهای مرحلهٔ اول ← {{ row.regular_reserve|dashboard_digits }} عدد.</li>
+                  <li>ذخیرهٔ روز شلوغ: مقدار جایگاه {{ row.upper_rank|dashboard_digits }}، یعنی {{ row.upper|dashboard_digits }}{% if event %} که پس از تعدیل و گرد کردن به {{ row.busy_day|dashboard_digits }} می‌رسد{% endif %}، منهای هدف فروش ← {{ row.busy_reserve|dashboard_digits }} عدد.</li>
+                </ul>
+                <p>فروش ثبت‌شده در روزهای نمونه:</p>
+                <ul>{% for item in row.observations %}<li><bdi>{{ item.day|jalali_ui_date|dashboard_digits }}</bdi>: {{ item.quantity|dashboard_digits }} عدد</li>{% endfor %}</ul>
+              </details>
+            </td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+    {% else %}<p class="dashboard-muted">برای پیشنهاد قابل اتکا هنوز دست‌کم سه روز کامل فروش غذا در دسترس نیست یا غذای دارای فروش معمول شناسایی نشد.</p>{% endif %}
+  </section>
+
+  <section class="dashboard-card dashboard-nightly-card">
+    <div class="dashboard-section-heading">
+      <h2>فروش شب · <bdi>{{ selected|jalali_ui_date|dashboard_digits }}</bdi></h2>
+      <form method="get" class="dashboard-range-form">
+        <label>انتخاب شب شمسی <input type="date" name="night" value="{{ selected|date:'Y-m-d' }}" max="{{ last_complete|date:'Y-m-d' }}"></label>
+        <button class="btn btn-primary" type="submit">نمایش شب</button>
+      </form>
+    </div>
+    {{ night_form.night.errors }}
+    <p class="dashboard-muted">
+      {% if not has_form %}فرم شب برای این تاریخ پیدا نشد؛ نتیجه فقط از فاکتورهاست.{% endif %}
+      {% if last_invoice %}آخرین فاکتور: <bdi>{{ last_invoice|dashboard_digits }}</bdi>.{% endif %}
+      {% if last_meal %}آخرین فروش غذای اصلی: <bdi>{{ last_meal|dashboard_digits }}</bdi>.{% endif %}
+    </p>
+    <p class="dashboard-muted">فاکتورهای ۱۷:۰۰ تا ۰۳:۰۰ بررسی می‌شوند. «بررسی موجودی» یعنی حداقل ۵ واحد فروش و فاصلهٔ ۶۰ دقیقه یا بیشتر تا آخرین فروش غذای اصلی؛ به معنی اتمام قطعی نیست.</p>
+    {% if night_rows %}
+      <div class="dashboard-table-wrap"><table class="dashboard-table">
+        <thead><tr><th scope="col">غذا</th><th scope="col">تعداد فروخته‌شده</th><th scope="col">آخرین فروش</th><th scope="col">فاصله تا آخرین فروش غذا (دقیقه)</th><th scope="col">پیگیری</th></tr></thead>
+        <tbody>{% for row in night_rows %}
+          <tr><td>{{ row.name }}</td><td>{{ row.quantity|dashboard_digits }}</td><td><bdi>{{ row.clock|dashboard_digits }}</bdi></td><td>{{ row.gap|dashboard_digits }}</td><td>{% if row.review %}<span class="dashboard-status">بررسی موجودی</span>{% else %}—{% endif %}</td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+    {% else %}<p class="dashboard-muted">فروش غذای اصلی در فاکتورهای این شب شناسایی نشد.</p>{% endif %}
+  </section>
+  {% if history %}
+  <section class="dashboard-card dashboard-nightly-card">
+    <h2>تعداد و زمان فروش هر غذا در ۱۸۰ روز گذشته</h2>
+    <p class="dashboard-muted">همبستگی بین تعداد فروخته‌شده و ساعت آخرین فروش، فقط برای دست‌کم ۱۰ شب با دادهٔ متغیر محاسبه می‌شود؛ علت اتمام را نشان نمی‌دهد.</p>
+    <div class="dashboard-table-wrap"><table class="dashboard-table">
+      <thead><tr><th scope="col">غذا</th><th scope="col">شب دارای فروش</th><th scope="col">کل تعداد شبانه</th><th scope="col">میانهٔ ساعت آخرین فروش</th><th scope="col">همبستگی</th></tr></thead>
+      <tbody>{% for row in history %}
+        <tr><td>{{ row.name }}</td><td>{{ row.nights|dashboard_digits }}</td><td>{{ row.total|dashboard_digits }}</td><td><bdi>{{ row.last|dashboard_digits }}</bdi></td><td><bdi>{{ row.correlation|default_if_none:"—"|dashboard_digits }}</bdi></td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

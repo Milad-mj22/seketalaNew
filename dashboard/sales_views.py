@@ -14,6 +14,7 @@ from openpyxl.cell import WriteOnlyCell
 
 from users.decorators import TOOLS_JOBS
 
+from .date_range import dashboard_range
 from .sales import SALES_REPORTS, sales_report
 
 
@@ -38,14 +39,14 @@ def sales_ranking_view(request, slug):
     if not can_view_sales_contacts(request.user):
         raise PermissionDenied
 
-    report = sales_report(request.GET.get('sales_period'), slug)
+    date_filter = dashboard_range(request.GET)
+    report = sales_report(date_filter['legacy_sales_period'], slug, date_filter['sales_date_range'])
     if request.GET.get('download') == 'xlsx':
         return ranking_workbook(report, slug)
 
     page = Paginator(report['rows'], 100).get_page(request.GET.get('page'))
-    days = request.GET.get('days')
     return render(request, 'dashboard/sales_ranking.html', {
-        'report': report, 'page': page, 'slug': slug, 'days': days if days in ('7', '30', '90') else '30',
+        'report': report, 'page': page, 'slug': slug, **date_filter,
     })
 
 

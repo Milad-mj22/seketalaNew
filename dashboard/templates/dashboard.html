@@ -1,31 +1,31 @@
 {% extends "users/base.html" %}
 {% load static humanize custom_filters %}
+{% load dashboard_numbers %}
 {% block title %}داشبورد | سکه طلا{% endblock %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'dashboard/overview.css' %}">
+<script src="{% static 'dashboard/metric-fit.js' %}" defer></script>
 <div class="dashboard-overview">
-  <header class="dashboard-header">
+  <header class="ui-page-heading">
     <div>
       <h1>داشبورد عملکرد</h1>
-      <p class="dashboard-muted">از <bdi>{{ start_day|jalali_ui_date }}</bdi> تا <bdi>{{ end_day|jalali_ui_date }}</bdi></p>
+      <p class="dashboard-muted">از <bdi>{{ start_day|jalali_ui_date|dashboard_digits }}</bdi> تا <bdi>{{ end_day|jalali_ui_date|dashboard_digits }}</bdi></p>
     </div>
-    <nav class="dashboard-periods" aria-label="بازهٔ گزارش">
-      {% for days, label in period_options %}
-        <a href="?days={{ days }}&amp;sales_period={{ sales.period }}"{% if days == selected_period %} aria-current="true"{% endif %}>{{ label }}</a>
-      {% endfor %}
-    </nav>
   </header>
-
-  {% include "dashboard/sales.html" %}
+  <section class="dashboard-card dashboard-filter-bar" aria-label="بازهٔ گزارش داشبورد">
+    {% include "dashboard/date_filter.html" %}
+  </section>
 
   <dl class="dashboard-metrics" aria-label="شاخص‌های بازه">
-    <div><dt>پیش‌فاکتور ثبت‌شده</dt><dd>{{ total_invoices|intcomma }}</dd></div>
-    <div><dt>تبدیل‌شده به فروش</dt><dd>{{ sold_invoices|intcomma }}</dd></div>
-    <div><dt>نرخ تبدیل</dt><dd>{{ conversion_rate|floatformat:"1" }}٪</dd></div>
-    <div class="dashboard-value"><dt>ارزش خالص پیش‌فاکتورهای تبدیل‌شده</dt><dd>{{ converted_value|floatformat:"0"|intcomma }} <small>ریال</small></dd></div>
-    <div><dt>مشتری ثبت‌شده</dt><dd>{{ new_buyers|intcomma }}</dd></div>
-    <div><dt>فعالیت ثبت‌شده برای مشتری</dt><dd>{{ activity_total|intcomma }}</dd></div>
+    <div><dt>پیش‌فاکتور ثبت‌شده</dt><dd>{{ total_invoices|intcomma|dashboard_digits }}</dd></div>
+    <div><dt>تبدیل‌شده به فروش</dt><dd>{{ sold_invoices|intcomma|dashboard_digits }}</dd></div>
+    <div><dt>نرخ تبدیل</dt><dd>{{ conversion_rate|floatformat:"1"|dashboard_digits }}٪</dd></div>
+    <div class="dashboard-value"><dt>ارزش خالص پیش‌فاکتورهای تبدیل‌شده</dt><dd><bdi>{{ converted_value|floatformat:"0"|intcomma|dashboard_digits }}</bdi> <small>ریال</small></dd></div>
+    <div><dt>مشتری ثبت‌شده</dt><dd>{{ new_buyers|intcomma|dashboard_digits }}</dd></div>
+    <div><dt>فعالیت ثبت‌شده برای مشتری</dt><dd>{{ activity_total|intcomma|dashboard_digits }}</dd></div>
   </dl>
+
+  {% include "dashboard/sales.html" %}
 
   <div class="dashboard-insights">
     <section class="dashboard-card">
@@ -36,9 +36,9 @@
           {% for bucket in trend %}
             <div class="dashboard-chart-column">
               <div class="dashboard-chart-bar" style="--dashboard-sold: {{ bucket.sold_percent }}%; --dashboard-pending: {{ bucket.pending_percent }}%">
-                <span>{{ bucket.total }}</span>
+                <span>{{ bucket.total|dashboard_digits }}</span>
               </div>
-              <bdi>{{ bucket.start|jalali_ui_date:"%m/%d" }}</bdi>
+              <bdi>{{ bucket.start|jalali_ui_date:"%m/%d"|dashboard_digits }}</bdi>
             </div>
           {% endfor %}
         </div>
@@ -49,7 +49,7 @@
               <thead><tr><th scope="col">بازهٔ شمسی</th><th scope="col">پیش‌فاکتور</th><th scope="col">تبدیل‌شده به فروش</th></tr></thead>
               <tbody>
               {% for bucket in trend %}
-                <tr><td><bdi>{{ bucket.start|jalali_ui_date }}</bdi>{% if bucket.start != bucket.end %} تا <bdi>{{ bucket.end|jalali_ui_date }}</bdi>{% endif %}</td><td>{{ bucket.total }}</td><td>{{ bucket.sold }}</td></tr>
+                <tr><td><bdi>{{ bucket.start|jalali_ui_date|dashboard_digits }}</bdi>{% if bucket.start != bucket.end %} تا <bdi>{{ bucket.end|jalali_ui_date|dashboard_digits }}</bdi>{% endif %}</td><td>{{ bucket.total|dashboard_digits }}</td><td>{{ bucket.sold|dashboard_digits }}</td></tr>
               {% endfor %}
               </tbody>
             </table>
@@ -66,7 +66,7 @@
         <ul class="dashboard-activity-list">
           {% for activity in activities %}
             <li>
-              <div><span>{{ activity.label }}</span><strong>{{ activity.count|intcomma }}</strong></div>
+              <div><span>{{ activity.label }}</span><strong>{{ activity.count|intcomma|dashboard_digits }}</strong></div>
               <div class="dashboard-activity-track" aria-hidden="true"><span style="width: {{ activity.percent }}%"></span></div>
             </li>
           {% endfor %}
@@ -89,10 +89,10 @@
           <tbody>
             {% for invoice in latest_invoices %}
               <tr>
-                <td>{% if invoice.can_open %}<a href="{% url 'preinvoice_detaaaail' invoice.pk %}" aria-label="پیش‌فاکتور {{ invoice.pk }}">{{ invoice.pk }}</a>{% else %}{{ invoice.pk }}{% endif %}</td>
+                <td>{% if invoice.can_open %}<a href="{% url 'preinvoice_detaaaail' invoice.pk %}" aria-label="پیش‌فاکتور {{ invoice.pk|dashboard_digits }}">{{ invoice.pk|dashboard_digits }}</a>{% else %}{{ invoice.pk|dashboard_digits }}{% endif %}</td>
                 <td>{{ invoice.customer__first_name }} {{ invoice.customer__last_name|default_if_none:"" }}</td>
                 <td><bdi>{{ invoice.created_by__username }}</bdi></td>
-                <td><bdi>{{ invoice.created_at|jalali_ui_date:"%Y/%m/%d %H:%M" }}</bdi></td>
+                <td><bdi>{{ invoice.created_at|jalali_ui_date:"%Y/%m/%d %H:%M"|dashboard_digits }}</bdi></td>
                 <td>{% if invoice.is_sell %}<span class="dashboard-status dashboard-status-sold">تبدیل‌شده</span>{% else %}<span class="dashboard-status">تبدیل‌نشده</span>{% endif %}</td>
               </tr>
             {% endfor %}

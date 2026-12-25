@@ -1,405 +1,76 @@
-{% extends "users/base.html" %}
-{% load custom_filters %}
+﻿{% extends "users/base.html" %}
+{% load custom_filters dashboard_numbers %}
+{% block title %}فرم‌های شب | سکه طلا{% endblock %}
 {% block content %}
-{% load static %}
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>آخرین فرم‌های شبانه</title>
-
-    <style>
-        body {
-            background: linear-gradient(135deg, #f0f4ff 0%, #e6f0ff 100%);
-            font-family: 'Vazirmatn', sans-serif;
-            min-height: 100vh;
-        }
-
-        /* ---------- Card ---------- */
-        .card {
-            border-radius: 20px;
-            overflow: hidden;
-            border: none;
-            margin-bottom: 2.5rem;
-            box-shadow: 0 8px 30px rgba(87, 102, 0, 0.08);
-        }
-        .card-header {
-            background: linear-gradient(120deg, #bba801, #576600);
-            color: #fff;
-            padding: 1.5rem 2rem;
-            border-radius: 20px 20px 0 0 !important;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: .75rem;
-        }
-        .card-header h2 {
-            font-size: 1.25rem;
-            margin: 0;
-            font-weight: 700;
-        }
-        .header-badge {
-            background: rgba(255, 255, 255, .18);
-            border: 1px solid rgba(255, 255, 255, .3);
-            color: #fff;
-            padding: .35rem .85rem;
-            border-radius: 999px;
-            font-size: .8rem;
-            font-weight: 500;
-        }
-
-        /* ---------- Filter panel ---------- */
-        .filter-panel {
-            background: #f8fafc;
-            border: 1px solid #e6ebf2;
-            border-radius: 16px;
-            padding: 1.25rem 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-        .filter-label {
-            font-weight: 600;
-            color: #2d3748;
-            font-size: .9rem;
-            margin-bottom: .4rem;
-            display: block;
-        }
-        .filter-panel .form-control {
-            border-radius: 10px;
-            border: 1px solid #dbe3ec;
-            padding: .55rem .75rem;
-            font-size: .95rem;
-            transition: all .2s ease;
-        }
-        .filter-panel .form-control:focus {
-            border-color: #a3b800;
-            box-shadow: 0 0 0 3px rgba(163, 184, 0, .15);
-        }
-
-        /* ---------- Quick preset pills ---------- */
-        .preset-group {
-            display: flex;
-            gap: .5rem;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-        }
-        .preset-btn {
-            border: 1px solid #dbe3ec;
-            background: #fff;
-            color: #4a5568;
-            border-radius: 999px;
-            padding: .35rem 1rem;
-            font-size: .85rem;
-            font-weight: 500;
-            text-decoration: none;
-            transition: all .2s ease;
-        }
-        .preset-btn:hover {
-            border-color: #a3b800;
-            color: #576600;
-            background: #f6f9e8;
-        }
-        .preset-btn.active {
-            background: linear-gradient(120deg, #bba801, #576600);
-            border-color: transparent;
-            color: #fff;
-        }
-
-        /* ---------- Buttons ---------- */
-        .btn-download {
-            background: linear-gradient(120deg, #c1cf00, #6c8001);
-            border: none;
-            border-radius: 10px;
-            padding: .55rem 1rem;
-            font-weight: 600;
-            font-size: .85rem;
-            transition: all .25s ease;
-            color: #fff;
-        }
-        .btn-download:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(108, 128, 1, .35);
-            color: #fff;
-        }
-        .btn-reset {
-            background: #fff;
-            border: 1px solid #dbe3ec;
-            color: #4a5568;
-            border-radius: 10px;
-            padding: .55rem 1rem;
-            font-weight: 600;
-            font-size: .85rem;
-            transition: all .2s ease;
-        }
-        .btn-reset:hover {
-            border-color: #a0aec0;
-            background: #f7fafc;
-            color: #2d3748;
-        }
-        .btn-outline-primary {
-            border: 1px solid #007bff;
-            color: #007bff;
-            border-radius: 10px;
-            transition: .25s;
-            font-size: .8rem;
-        }
-        .btn-outline-primary:hover {
-            background: #007bff;
-            color: #fff;
-        }
-
-        /* ---------- Results meta ---------- */
-        .results-meta {
-            color: #718096;
-            font-size: .85rem;
-            margin-bottom: .85rem;
-            padding: 0 .25rem;
-        }
-        .results-meta strong { color: #576600; }
-
-        /* ---------- Table ---------- */
-        .table {
-            margin-bottom: 0;
-            font-size: .92rem;
-        }
-        .table thead.table-primary th {
-            background: #f1f5e0;
-            color: #4a5500;
-            font-weight: 700;
-            border-bottom: 2px solid #dbe3ec;
-            padding: .85rem 1rem;
-            white-space: nowrap;
-        }
-        .table tbody td {
-            vertical-align: middle;
-            padding: .85rem 1rem;
-            border-color: #eef2f7;
-        }
-        .table-hover tbody tr:hover {
-            background: #f9fbf2;
-        }
-
-        /* ---------- Voice section ---------- */
-        .voice-section {
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-        }
-
-        /* ---------- Pagination ---------- */
-        .pagination .page-link {
-            color: #576600;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            margin: 0 2px;
-            font-size: .85rem;
-        }
-        .pagination .page-item.active .page-link {
-            background: linear-gradient(120deg, #bba801, #576600);
-            border-color: transparent;
-            color: #fff;
-        }
-        .pagination .page-link:hover {
-            background: #f6f9e8;
-            color: #576600;
-        }
-
-        /* ---------- Empty state ---------- */
-        .empty-state {
-            padding: 3rem 1rem;
-            text-align: center;
-            color: #a0aec0;
-        }
-        .empty-state i { font-size: 2.5rem; margin-bottom: .75rem; }
-
-        /* ---------- Responsive ---------- */
-        @media (max-width: 768px) {
-            .card-header { padding: 1.25rem; }
-            .filter-panel { padding: 1rem; }
-            .table { font-size: .85rem; }
-            .table thead th, .table tbody td { padding: .6rem .5rem; }
-        }
-    </style>
-</head>
-<body>
-    <div class="container" style="text-align: right;">
-        <div class="row justify-content-center">
-            <div class="col-lg-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h2 class="fw-bold">
-                            <i class="fas fa-moon me-2"></i> آخرین فرم‌های شبانه
-                        </h2>
-                        <span class="header-badge">{{ total_count }} فرم</span>
-                    </div>
-
-                    <div class="card-body p-4">
-
-                        <!-- Quick presets -->
-                        <div class="preset-group">
-                            <a href="?start_date={{ today_7 }}&end_date={{ today }}"
-                               class="preset-btn">۷ روز اخیر</a>
-                            <a href="?start_date={{ default_start }}&end_date={{ today }}"
-                               class="preset-btn">۳۰ روز اخیر</a>
-                            <a href="?start_date={{ today_90 }}&end_date={{ today }}"
-                               class="preset-btn">۹۰ روز اخیر</a>
-                        </div>
-
-                        <!-- Date filter -->
-                        <form method="get" class="filter-panel">
-                            <div class="row g-3 align-items-end">
-                                <div class="col-md-4">
-                                    <label for="start_date" class="filter-label">
-                                        <i class="far fa-calendar-alt me-1"></i> از تاریخ
-                                    </label>
-                                    <input type="date"
-                                           class="form-control"
-                                           id="start_date"
-                                           name="start_date"
-                                           value="{{ start_date }}"
-                                           max="{{ today }}">
-                                </div>
-                                <div class="col-md-4">
-                                    <label for="end_date" class="filter-label">
-                                        <i class="far fa-calendar-check me-1"></i> تا تاریخ
-                                    </label>
-                                    <input type="date"
-                                           class="form-control"
-                                           id="end_date"
-                                           name="end_date"
-                                           value="{{ end_date }}"
-                                           max="{{ today }}">
-                                </div>
-                                <div class="col-md-4 d-flex gap-2">
-                                    <button type="submit" class="btn btn-download flex-fill">
-                                        <i class="fas fa-filter me-1"></i> اعمال فیلتر
-                                    </button>
-                                    <a href="{% url 'nightly_forms_list' %}"
-                                       class="btn btn-reset flex-fill">
-                                        <i class="fas fa-times me-1"></i> پاک کردن
-                                    </a>
-                                </div>
-                            </div>
-                        </form>
-
-                        <!-- Results meta -->
-                        <div class="results-meta">
-                            نمایش <strong>{{ total_count }}</strong> فرم از تاریخ
-                            <strong>{{ start_date }}</strong> تا <strong>{{ end_date }}</strong>
-                        </div>
-
-                        <!-- Table -->
-                        <div class="table-responsive">
-                            <table class="table table-hover table-bordered align-middle">
-                                <thead class="table-primary">
-                                    <tr>
-                                        <th style="width: 140px;">تاریخ</th>
-                                        <th style="width: 110px;">تعداد فیلدها</th>
-                                        <th>توضیحات</th>
-                                        <th style="width: 260px;">عملیات</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for form in forms %}
-                                    <tr>
-                                        <td>{% if form.data.date %}{{ form.data.date }}{% else %}{{ form.date|jalali_ui_date }}{% endif %}</td>
-                                        <td>
-                                            <span class="badge bg-light text-dark border">
-                                                {{ form.data|length }}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            {% if form.data.notes %}
-                                                {{ form.data.notes|truncatechars:30 }}
-                                            {% else %}
-                                                <span class="text-muted small">بدون توضیحات</span>
-                                            {% endif %}
-                                        </td>
-                                        <td>
-                                            <div class="d-flex flex-column gap-2">
-                                                <a href="{% url 'download_excel' form.id %}"
-                                                   class="btn btn-download">
-                                                    <i class="fas fa-file-excel me-1"></i> دانلود Excel
-                                                </a>
-
-                                                {% if form.voice_note %}
-                                                    <div class="voice-section p-2">
-                                                        <audio controls
-                                                               style="width: 100%; height: 30px; margin-bottom: 5px;">
-                                                            <source src="{{ form.voice_note.url }}" type="audio/webm">
-                                                            مرورگر شما از پخش صدا پشتیبانی نمی‌کند.
-                                                        </audio>
-                                                        <a href="{{ form.voice_note.url }}" download
-                                                           class="btn btn-sm btn-outline-primary w-100">
-                                                            <i class="fas fa-download me-1"></i> دانلود ویس
-                                                        </a>
-                                                    </div>
-                                                {% else %}
-                                                    <span class="text-muted small text-center">ویسی ثبت نشده</span>
-                                                {% endif %}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    {% empty %}
-                                    <tr>
-                                        <td colspan="4">
-                                            <div class="empty-state">
-                                                <i class="fas fa-box-open"></i>
-                                                <p class="mb-0">در بازه‌ی انتخابی هیچ فرمی وجود ندارد.</p>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <!-- Pagination -->
-                        {% if is_paginated %}
-                        <nav aria-label="صفحه‌بندی" class="mt-4">
-                            <ul class="pagination justify-content-center">
-                                {% if page_obj.has_previous %}
-                                    <li class="page-item">
-                                        <a class="page-link"
-                                           href="?start_date={{ start_date }}&end_date={{ end_date }}&page={{ page_obj.previous_page_number }}">
-                                            قبلی
-                                        </a>
-                                    </li>
-                                {% endif %}
-
-                                {% for num in page_obj.paginator.page_range %}
-                                    {% if num == page_obj.number %}
-                                        <li class="page-item active">
-                                            <span class="page-link">{{ num }}</span>
-                                        </li>
-                                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                                        <li class="page-item">
-                                            <a class="page-link"
-                                               href="?start_date={{ start_date }}&end_date={{ end_date }}&page={{ num }}">
-                                                {{ num }}
-                                            </a>
-                                        </li>
-                                    {% endif %}
-                                {% endfor %}
-
-                                {% if page_obj.has_next %}
-                                    <li class="page-item">
-                                        <a class="page-link"
-                                           href="?start_date={{ start_date }}&end_date={{ end_date }}&page={{ page_obj.next_page_number }}">
-                                            بعدی
-                                        </a>
-                                    </li>
-                                {% endif %}
-                            </ul>
-                        </nav>
-                        {% endif %}
-
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="ui-page">
+  <header class="ui-page-heading">
+    <div>
+      <h1>فرم‌های شب</h1>
+      <p class="ui-muted"><bdi>{{ filter_start|jalali_ui_date|dashboard_digits }}</bdi> تا <bdi>{{ filter_end|jalali_ui_date|dashboard_digits }}</bdi></p>
     </div>
-</body>
-</html>
+    {% if show_nightly_analysis %}
+      <a class="btn btn-primary" href="{% url 'nightly_analysis' %}">تحلیل شبانه و پیشنهاد پخت</a>
+    {% endif %}
+  </header>
+
+  <section class="ui-panel" aria-label="فیلتر تاریخ فرم‌ها">
+    <form method="get" class="ui-actions align-items-end">
+      <div>
+        <label for="start_date" class="form-label">از تاریخ شمسی</label>
+        <input type="date" class="form-control" id="start_date" name="start_date" value="{{ start_date }}" max="{{ today }}">
+      </div>
+      <div>
+        <label for="end_date" class="form-label">تا تاریخ شمسی</label>
+        <input type="date" class="form-control" id="end_date" name="end_date" value="{{ end_date }}" max="{{ today }}">
+      </div>
+      <button type="submit" class="btn btn-primary">اعمال بازه</button>
+    </form>
+    <nav class="ui-actions mt-2" aria-label="بازه‌های آمادهٔ فرم‌ها">
+      <a href="?start_date={{ today_7 }}&amp;end_date={{ today }}" class="btn btn-sm btn-outline-primary{% if start_date == today_7 and end_date == today %} active{% endif %}">۷ روز اخیر</a>
+      <a href="{% url 'nightly_forms_list' %}" class="btn btn-sm btn-outline-primary{% if start_date == default_start and end_date == today %} active{% endif %}">۳۰ روز اخیر</a>
+      <a href="?start_date={{ today_90 }}&amp;end_date={{ today }}" class="btn btn-sm btn-outline-primary{% if start_date == today_90 and end_date == today %} active{% endif %}">۹۰ روز اخیر</a>
+    </nav>
+  </section>
+
+  <section class="ui-panel" aria-labelledby="nightly-results">
+    <div class="ui-section-heading">
+      <h2 id="nightly-results">فرم‌های ثبت‌شده</h2>
+      <span class="ui-muted ui-number">{{ total_count|dashboard_digits }} فرم</span>
+    </div>
+    {% if forms %}
+      <div class="ui-table-wrap" role="region" aria-label="جدول فرم‌های شب" tabindex="0">
+        <table class="ui-data-table">
+          <thead><tr><th scope="col">تاریخ</th><th scope="col">تعداد فیلدها</th><th scope="col">توضیحات</th><th scope="col">فایل صوتی</th><th scope="col">خروجی</th></tr></thead>
+          <tbody>
+          {% for form in forms %}
+            <tr>
+              <td>{% if form.data.date %}{{ form.data.date|dashboard_digits }}{% else %}<bdi>{{ form.date|jalali_ui_date|dashboard_digits }}</bdi>{% endif %}</td>
+              <td class="ui-number">{{ form.data|length|dashboard_digits }}</td>
+              <td>{{ form.data.notes|default:form.data.توضیحات|default:"—"|truncatechars:95 }}</td>
+              <td>
+                {% if form.voice_note %}
+                  <audio controls preload="none" src="{{ form.voice_note.url }}" aria-label="ویس فرم شب">
+                    مرورگر شما از پخش صدا پشتیبانی نمی‌کند.
+                  </audio>
+                  <a href="{{ form.voice_note.url }}" download class="small">دانلود ویس</a>
+                {% else %}—{% endif %}
+              </td>
+              <td><a href="{% url 'download_excel' form.id %}" class="btn btn-sm btn-outline-primary">دانلود اکسل</a></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="ui-muted">در این بازه فرمی پیدا نشد. بازهٔ دیگری انتخاب کنید.</p>
+    {% endif %}
+    {% if is_paginated %}
+      <nav class="ui-actions mt-3" aria-label="صفحات فرم‌های شب">
+        {% if page_obj.has_previous %}<a class="btn btn-sm btn-outline-primary" href="?start_date={{ start_date }}&amp;end_date={{ end_date }}&amp;page={{ page_obj.previous_page_number }}">قبلی</a>{% endif %}
+        <span class="ui-number">{{ page_obj.number|dashboard_digits }} از {{ page_obj.paginator.num_pages|dashboard_digits }}</span>
+        {% if page_obj.has_next %}<a class="btn btn-sm btn-outline-primary" href="?start_date={{ start_date }}&amp;end_date={{ end_date }}&amp;page={{ page_obj.next_page_number }}">بعدی</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}

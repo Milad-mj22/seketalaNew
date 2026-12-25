@@ -1,19 +1,26 @@
 {% extends "users/base.html" %}
 {% load static %}
+{% block title %}ارسال گروهی پیامک | سکه طلا{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'otp_manager/bulk_sms.css' %}">
-<main class="bulk-sms" dir="rtl">
-  <header class="bulk-hero">
-    <a class="bulk-back" href="{% url 'management_tools' %}">بازگشت به مدیریت</a>
-    <h1>ارسال گروهی پیامک</h1>
+<div class="bulk-sms ui-page" dir="rtl">
+  <header class="ui-page-heading">
+    <h1>{% if batch.customercampaign %}کمپین پیامکی{% else %}ارسال گروهی پیامک{% endif %}</h1>
+    {% if batch.customercampaign %}
+      <a href="{% url 'dashboard_customers' %}#customer-campaign-history">بازگشت به کمپین‌ها</a>
+    {% else %}
+      <a href="{% url 'management_tools' %}">بازگشت به ابزارها</a>
+    {% endif %}
+  </header>
+  <nav aria-label="پیشرفت ارسال">
     <ol class="bulk-steps" aria-label="مراحل ارسال">
-      <li {% if not step %}aria-current="step"{% endif %}>۱. بارگذاری اکسل</li>
+      <li {% if not step %}aria-current="step"{% endif %}>۱. {% if batch.customercampaign %}انتخاب مشتریان{% else %}بارگذاری اکسل{% endif %}</li>
       <li {% if step == 'review' %}aria-current="step"{% endif %}>۲. بررسی شماره‌ها</li>
       <li {% if step == 'compose' %}aria-current="step"{% endif %}>۳. متن و تأیید</li>
       <li {% if step == 'report' %}aria-current="step"{% endif %}>۴. گزارش ارسال</li>
     </ol>
-  </header>
+  </nav>
   {% block bulk_content %}{% endblock %}
-</main>
+</div>
 {% endblock %}

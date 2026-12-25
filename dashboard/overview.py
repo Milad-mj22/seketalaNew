@@ -1,26 +1,22 @@
-from datetime import datetime, time, timedelta
+from datetime import timedelta
 from math import ceil
 
-from django.conf import settings
 from django.db.models import Count, F, Q, Sum
 from django.db.models.functions import TruncDate
-from django.utils import timezone
 
 from StoneFlow.models import PreInvoice, PreInvoiceItem
 from users.models import Buyer, BuyerActivity
 
 
-PERIOD_OPTIONS = ((7, '۷ روز'), (30, '۳۰ روز'), (90, '۹۰ روز'))
+from .date_range import calendar_bounds, dashboard_range
 
 
-def overview_context(selected_period, user_id):
-    days = next((days for days, _ in PERIOD_OPTIONS if str(days) == selected_period), 30)
-    today = datetime.now(timezone.get_current_timezone()).date()
-    start_day = today - timedelta(days=days - 1)
-    start = datetime.combine(start_day, time.min)
-    end = datetime.combine(today + timedelta(days=1), time.min)
-    if settings.USE_TZ:
-        start, end = timezone.make_aware(start), timezone.make_aware(end)
+def overview_context(selected_period, user_id, *, date_filter=None):
+    if date_filter is None:
+        date_filter = dashboard_range({'days': selected_period})
+    start_day, end_day = date_filter['start_day'], date_filter['end_day']
+    days = (end_day - start_day).days + 1
+    start, end = calendar_bounds(start_day, end_day)
 
     invoices = PreInvoice.objects.filter(created_at__gte=start, created_at__lt=end)
     invoice_days = list(invoices.order_by().annotate(day=TruncDate('created_at')).values('day').annotate(
@@ -48,10 +44,7 @@ def overview_context(selected_period, user_id):
     )[:6]
 
     return {
-        'period_options': PERIOD_OPTIONS,
-        'selected_period': days,
-        'start_day': start_day,
-        'end_day': today,
+        **date_filter,
         'total_invoices': total,
         'sold_invoices': sold,
         'conversion_rate': sold * 100 / total if total else 0,

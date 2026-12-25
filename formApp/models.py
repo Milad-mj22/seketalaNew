@@ -1,3 +1,4 @@
+﻿from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 # Create your models here.
@@ -69,3 +70,14 @@ class NightlyFormHistory(models.Model):
 
     def __str__(self):
         return f"{self.user} edited on {self.edited_at}"
+class NightlyDemandEvent(models.Model):
+    """A dated, reviewed local news or event adjustment for the kitchen."""
+    date = models.DateField(unique=True)
+    title = models.CharField(max_length=180)
+    source_url = models.URLField(blank=True)
+    adjustment_percent = models.SmallIntegerField(
+        validators=[MinValueValidator(-75), MaxValueValidator(100)],
+    )
+
+    def __str__(self):
+        return f'{self.date}: {self.title}'

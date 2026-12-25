@@ -3,208 +3,17 @@
 {% block content %}
 {% load static %}
 
-<style>
-  .tools-wrapper {
-    max-width: 900px;
-    margin: 20px auto 40px;
-    padding: 0 10px;
-    text-align: right;
-  }
+<link rel="stylesheet" href="{% static 'ui/tools.css' %}">
 
-  .tools-title {
-    font-size: 1.8rem;
-    font-weight: bold;
-    color: var(--ui-ink);
-    margin-bottom: 10px;
-  }
-
-  /* toolbar */
-  .tools-toolbar {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 18px;
-  }
-
-  .tools-search-box {
-    width: 100%;
-  }
-
-  .tools-search-input {
-    width: 100%;
-    padding: 8px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--ui-control-line);
-    font-size: 0.95rem;
-    direction: rtl;
-    text-align: right;
-    background-color: var(--ui-surface);
-  }
-
-  .tools-search-input:focus {
-    outline: none;
-    border-color: var(--ui-primary);
-    box-shadow: 0 0 0 2px var(--ui-tonal);
-  }
-
-  /* glassy category pills */
-  .category-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 4px;
-  }
-
-  .category-pill {
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    border: 1px solid var(--ui-line);
-    background: var(--ui-surface);
-    color: var(--ui-ink);
-    box-shadow: 0 4px 12px rgba(15,23,42,0.12);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease;
-    user-select: none;
-    white-space: nowrap;
-  }
-
-  .category-pill:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(15,23,42,0.18);
-  }
-
-  .category-pill.active {
-    background: linear-gradient(135deg, var(--ui-primary), var(--ui-gold));
-    color: var(--ui-surface);
-    border-color: rgba(255,255,255,0.8);
-  }
-
-  .category-pill-all {
-    font-weight: 700;
-  }
-
-  /* card styles */
-  .card {
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgb(0 0 0 / 0.07);
-    overflow: hidden;
-  }
-
-  .item-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid #e5e7eb;
-    text-decoration: none;
-    color: inherit;
-    transition: background-color 0.25s ease, transform 0.15s ease;
-  }
-
-  .item-row:hover {
-    background-color: var(--ui-surface-alt);
-    transform: translateY(-1px);
-  }
-
-  .item-row:last-child {
-    border-bottom: none;
-  }
-
-  /* icons */
-  .item-icon {
-    font-size: 1.7rem;
-    width: 40px;
-    text-align: center;
-  }
-
-  /* content */
-  .item-main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .item-title {
-    font-weight: 700;
-    font-size: 1.05rem;
-    color: var(--ui-ink);
-  }
-
-  .item-content {
-    font-size: 0.92rem;
-    color: #6b7280;
-    word-break: break-word;
-  }
-
-  /* category tag in row */
-  .category-tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 8px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    background-color: #e5e7eb;
-    color: #374151;
-    border-radius: 8px;
-    margin-top: 4px;
-    width: fit-content;
-  }
-
-  /* status badges */
-  .status-badge {
-    padding: 2px 10px;
-    font-size: 0.75rem;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-
-  .status-ready {
-    background-color: #d1fae5;
-    color: #065f46;
-  }
-
-  .status-dev {
-    background-color: #fef3c7;
-    color: #b45309;
-  }
-
-  /* arrow */
-  .item-arrow {
-    font-size: 1.3rem;
-    color: #9ca3af;
-  }
-
-  .item-row:hover .item-arrow {
-    color: var(--ui-primary);
-  }
-
-  /* special theme */
-  .item-row.snapp {
-    background: linear-gradient(135deg, var(--ui-primary) 0%, var(--ui-gold) 100%);
-    color: white;
-  }
-  .item-row.snapp:hover {
-    background: linear-gradient(135deg, var(--ui-primary-hover) 0%, var(--ui-primary) 100%);
-  }
-
-  .item-row.snapp .item-content {
-    color: #e5e7eb;
-  }
-</style>
-
-<div class="tools-wrapper">
-  <h1 class="tools-title">ابزارهای شما</h1>
+<div class="tools-wrapper ui-page">
+  <header class="ui-page-heading"><h1>ابزارهای شما</h1></header>
 
   <!-- search + category filters -->
   <div class="tools-toolbar">
     <div class="tools-search-box">
+      <label class="visually-hidden" for="toolsSearch">جست‌وجو</label>
       <input
-        type="text"
+        type="search"
         id="toolsSearch"
         class="tools-search-input"
         placeholder="جستجو بین ابزارها..."
@@ -216,7 +25,7 @@
     </div>
   </div>
 
-  <div class="card" id="toolsCard">
+  <div class="tools-grid" id="toolsCard">
     {% if show_attendance %}
     <a href="{% url 'attendance:dashboard' %}" class="item-row" data-category="گزارش‌ها">
       <div class="item-icon" aria-hidden="true">📊</div>
@@ -229,21 +38,30 @@
     </a>
     {% endif %}
     {% if show_other_tools %}
-    <a href="{% url 'send_named_sms' %}" class="item-row">
+    <a href="{% url 'nightly_analysis' %}" class="item-row" data-category="گزارش‌ها">
+      <div class="item-icon" aria-hidden="true">📊</div>
+      <div class="item-main">
+        <div class="item-title">تحلیل فروش شبانه و پیشنهاد پخت</div>
+        <div class="item-content">بررسی فروش هر شب، پیشنهاد تعداد پخت فردا و دلیل محاسبه برای هر غذا</div>
+        <div class="category-tag">گزارش‌ها</div>
+      </div>
+      <div class="item-arrow" aria-hidden="true">←</div>
+    </a>
+    <a href="{% url 'send_named_sms' %}" class="item-row" data-category="پیامک">
       <div class="item-main">
         <div class="item-title">ارسال پیامک</div>
         <div class="item-content">ارسال پیامک با نام گیرنده و شماره تماس</div>
       </div>
       <div class="item-arrow" aria-hidden="true">←</div>
     </a>
-    <a href="{% url 'send_payment_sms' %}" class="item-row">
+    <a href="{% url 'send_payment_sms' %}" class="item-row" data-category="پیامک">
       <div class="item-main">
         <div class="item-title">ارسال پیامک واریز</div>
         <div class="item-content">ارسال مبلغ سفارش، شماره کارت و نام صاحب حساب به مشتری</div>
       </div>
       <div class="item-arrow" aria-hidden="true">←</div>
     </a>
-    <a href="{% url 'bulk_sms' %}" class="item-row">
+    <a href="{% url 'bulk_sms' %}" class="item-row" data-category="پیامک">
       <div class="item-main">
         <div class="item-title">ارسال گروهی پیامک</div>
         <div class="item-content">بارگذاری اکسل مخاطبان، ارسال متن دلخواه و مشاهدهٔ گزارش</div>
@@ -292,6 +110,7 @@
     </a>
     {% endfor %}
   </div>
+  <p class="ui-panel ui-muted" id="toolsEmpty" role="status" hidden>هیچ ابزاری با این جست‌وجو پیدا نشد.</p>
 </div>
 
 <script>
@@ -300,19 +119,21 @@
     const rows = Array.from(document.querySelectorAll(".item-row"));
     const filtersContainer = document.getElementById("categoryFilters");
 
+    const empty = document.getElementById("toolsEmpty");
+    const normalize = value => value.toLocaleLowerCase("fa").replace(/\u064a/g, "\u06cc").replace(/\u0643/g, "\u06a9").replace(/[\s\u200c]+/g, " ").trim();
     let activeCategory = "all"; // "all" or category name
 
     // ---------- Helper: apply filter (search + category) ----------
     function applyFilters() {
-      const query = searchInput.value.trim().toLowerCase();
+      const query = normalize(searchInput.value);
 
       rows.forEach(function (row) {
         const titleEl = row.querySelector(".item-title");
         const contentEl = row.querySelector(".item-content");
         const category = (row.getAttribute("data-category") || "").trim().toLowerCase();
 
-        const titleText = titleEl ? titleEl.textContent.trim().toLowerCase() : "";
-        const contentText = contentEl ? contentEl.textContent.trim().toLowerCase() : "";
+        const titleText = titleEl ? normalize(titleEl.textContent) : "";
+        const contentText = contentEl ? normalize(contentEl.textContent) : "";
 
         const matchesSearch =
           !query || titleText.includes(query) || contentText.includes(query);
@@ -321,12 +142,9 @@
           activeCategory === "all" ||
           (category && category === activeCategory.toLowerCase());
 
-        if (matchesSearch && matchesCategory) {
-          row.style.display = "flex";
-        } else {
-          row.style.display = "none";
-        }
+        row.hidden = !(matchesSearch && matchesCategory);
       });
+      empty.hidden = rows.some(row => !row.hidden);
     }
 
     // ---------- Build category pills from existing rows ----------
@@ -341,7 +159,9 @@
 
     // Always add "All"
     function createPill(label, value, isAll = false) {
-      const pill = document.createElement("div");
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.setAttribute("aria-pressed", String(isAll));
       pill.classList.add("category-pill");
       if (isAll) pill.classList.add("category-pill-all");
       pill.textContent = label;
@@ -350,8 +170,10 @@
       pill.addEventListener("click", function () {
         // toggle active state among pills
         const allPills = filtersContainer.querySelectorAll(".category-pill");
-        allPills.forEach(p => p.classList.remove("active"));
-        pill.classList.add("active");
+        allPills.forEach(p => {
+          p.classList.toggle("active", p === pill);
+          p.setAttribute("aria-pressed", String(p === pill));
+        });
 
         activeCategory = value;
         applyFilters();

@@ -1,5 +1,5 @@
 {% extends "otp_manager/bulk_base.html" %}
-{% load static %}
+{% load static dashboard_numbers %}
 
 {% block bulk_content %}
 <div class="bulk-file">
@@ -21,12 +21,13 @@
 {% if step == 'compose' %}
   <section class="bulk-panel">
     <h2>متن و تأیید ارسال</h2>
-    <p class="bulk-muted">یک متن مشترک برای {{ valid_count }} مخاطب معتبر این فایل ارسال می‌شود.</p>
+    <p class="bulk-muted">پس از تأیید، همین متن برای {{ valid_count|dashboard_digits }} شمارهٔ معتبر ارسال می‌شود.</p>
     {% if not form.service.field.queryset %}
       <p class="bulk-error" role="alert">برای ارسال گروهی، یک سرویس SMS.ir با کلید API و شماره خط ثبت کنید.</p>
     {% endif %}
     <form method="post">
       {% csrf_token %}
+      {{ form.non_field_errors }}
       {% for field in form %}
         <div class="mb-3">
           {{ field.label_tag }}
@@ -36,7 +37,7 @@
         </div>
       {% endfor %}
       <div class="bulk-actions">
-        <button class="bulk-button" type="submit">تأیید و ارسال به {{ valid_count }} شماره</button>
+        <button class="bulk-button" type="submit">تأیید و ارسال به {{ valid_count|dashboard_digits }} شماره</button>
         <a href="{% url 'bulk_sms_detail' batch.pk %}">بازگشت به بررسی</a>
       </div>
     </form>
@@ -66,11 +67,12 @@
 {% if step != 'compose' %}
   <section class="bulk-panel">
     <div class="bulk-results-header">
-      <h2>{% if step == 'report' %}نتیجهٔ مخاطبان{% else %}نتیجهٔ بررسی اکسل{% endif %}</h2>
+      <h2>{% if step == 'report' %}نتیجهٔ مخاطبان{% else %}پیش‌نمایش گیرندگان{% endif %}</h2>
       {% if step == 'review' and valid_count %}
         <a class="bulk-button" href="?step=compose">ادامه و نوشتن پیامک</a>
       {% endif %}
     </div>
+    {% if step == 'review' %}<p class="bulk-muted">قبل از نوشتن پیام، شماره‌های معتبر و معیوب را بررسی کنید. هنوز پیامکی ارسال نشده است.</p>{% endif %}
     <nav class="bulk-tabs" aria-label="نوع مخاطبان">
       <a href="?rows=valid" {% if not show_invalid %}aria-current="page"{% endif %}>معتبر ({{ valid_count }})</a>
       <a href="?rows=invalid" {% if show_invalid %}aria-current="page"{% endif %}>معیوب ({{ invalid_count }})</a>

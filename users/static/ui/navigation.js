@@ -11,8 +11,55 @@
   const skipLink = document.querySelector(".ui-skip-link");
   let open = false;
 
-  const activeSection = sidebar.querySelector('[aria-current="page"]')?.closest("details");
+  const normalizePath = path => path.replace(/\/+$/, "") || "/";
+  const currentPath = normalizePath(window.location.pathname);
+  const currentLink = [...sidebar.querySelectorAll("nav a[href]")].find(link =>
+    link.origin === window.location.origin && normalizePath(link.pathname) === currentPath
+  );
+  const activeSection = currentLink?.closest("details");
+  if (currentLink) {
+    currentLink.setAttribute("aria-current", "page");
+    const location = shell.querySelector("[data-nav-location]");
+    location.textContent = currentLink.textContent.trim();
+    location.hidden = false;
+    shell.setAttribute("data-nav-location-ready", "");
+  }
   if (activeSection) activeSection.open = true;
+
+  const search = sidebar.querySelector("[data-nav-search]");
+  const searchField = search?.querySelector("input");
+  const empty = sidebar.querySelector("[data-nav-empty]");
+  const items = [...sidebar.querySelectorAll(".ui-nav-item")];
+  const normalize = value => value.toLocaleLowerCase("fa").replace(/ي/g, "ی")
+    .replace(/ك/g, "ک").replace(/[\s\u200c]+/g, " ").trim();
+  const originalDisclosures = new Map();
+  if (searchField) {
+    search.hidden = false;
+    searchField.addEventListener("input", () => {
+      const terms = normalize(searchField.value).split(" ").filter(Boolean);
+      const matches = text => terms.every(term => normalize(text).includes(term));
+      let found = false;
+      for (const item of items) {
+        const details = item.querySelector("details");
+        const title = item.querySelector(":scope > a, :scope > details > summary");
+        const parentMatch = matches(title?.textContent ?? "");
+        const children = [...item.querySelectorAll(".ui-nav-children li")];
+        for (const child of children) child.hidden = !parentMatch && !matches(child.textContent);
+        const childMatch = children.some(child => !child.hidden);
+        item.hidden = !parentMatch && !childMatch;
+        found ||= !item.hidden;
+        if (!details) continue;
+        if (terms.length) {
+          if (!originalDisclosures.has(details)) originalDisclosures.set(details, details.open);
+          details.open = childMatch;
+        } else if (originalDisclosures.has(details)) {
+          details.open = originalDisclosures.get(details);
+          originalDisclosures.delete(details);
+        }
+      }
+      empty.hidden = found || items.length === 0;
+    });
+  }
 
   function setOpen(next, restoreFocus = false) {
     const wasOpen = open;
@@ -49,7 +96,7 @@
       setOpen(false, true);
     }
     if (event.key !== "Tab") return;
-    const focusable = [...sidebar.querySelectorAll("a[href], button, summary")]
+    const focusable = [...sidebar.querySelectorAll("a[href], button, summary, input")]
       .filter(element => element.getClientRects().length);
     const first = focusable[0];
     const last = focusable.at(-1);

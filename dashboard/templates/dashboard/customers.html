@@ -1,0 +1,127 @@
+﻿{% extends "users/base.html" %}
+{% load static humanize custom_filters dashboard_numbers %}
+{% block title %}مشتریان و کمپین پیامکی{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'dashboard/overview.css' %}">
+<div class="dashboard-overview">
+  <header class="ui-page-heading">
+    <div>
+      <h1>مشتریان و کمپین پیامکی</h1>
+      <p class="dashboard-muted"><bdi>{{ start_day|jalali_ui_date|dashboard_digits }}</bdi> تا <bdi>{{ end_day|jalali_ui_date|dashboard_digits }}</bdi></p>
+    </div>
+    <div class="ui-actions">
+      <a class="btn btn-outline-primary" href="#customer-campaign-history">سوابق کمپین</a>
+      <a href="{% url 'mian_dashboard' %}?{{ range_query }}">بازگشت به داشبورد</a>
+    </div>
+  </header>
+
+  <section class="dashboard-card" aria-labelledby="customer-filters-title">
+    <form method="get" class="dashboard-date-filter">
+      <h2 id="customer-filters-title">فیلتر مشتریان</h2>
+      <nav class="dashboard-periods" aria-label="بازه‌های آماده">
+        {% for days, label in period_options %}
+          <a href="?days={{ days }}{% if preset_query %}&amp;{{ preset_query }}{% endif %}"{% if days == selected_period %} aria-current="true"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <div class="dashboard-range-form">
+        <label>از تاریخ شمسی <input type="date" name="start_iso" value="{{ start_input }}" required></label>
+        <label>تا تاریخ شمسی <input type="date" name="end_iso" value="{{ end_input }}" required></label>
+      </div>
+      <div class="dashboard-customer-fields">
+        {% for field in filters %}
+          <div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+        {% endfor %}
+      </div>
+      {% if range_error %}<p class="ui-field-error" role="alert">{{ range_error }}</p>{% endif %}
+      <div class="ui-actions">
+        <button class="btn btn-primary" type="submit">اعمال فیلترها</button>
+        <a class="btn btn-outline-primary" href="{% url 'dashboard_customers' %}">بازنشانی فیلترها</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="dashboard-card">
+    <div class="dashboard-section-heading">
+      <h2>مشتریان دارای شماره همراه — {{ page.paginator.count|intcomma|dashboard_digits }}</h2>
+      {% if page %}
+        <div class="ui-actions">
+          <a class="btn btn-outline-primary" href="?{{ query }}&amp;download=xlsx">اکسل شماره‌های این فهرست</a>
+          <a class="btn btn-primary" href="#create-customer-campaign">ساخت کمپین</a>
+        </div>
+      {% endif %}
+    </div>
+    {% if active_filters %}
+      <ul class="dashboard-active-filters" aria-label="فیلترهای فعال">
+        {% for label, value in active_filters %}<li>{{ label }}: <bdi>{{ value|dashboard_digits }}</bdi></li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% if unknown_orders %}
+      <p class="dashboard-muted">{{ unknown_orders|intcomma|dashboard_digits }} فاکتور بدون شمارهٔ همراه معتبر در این فهرست محاسبه نشده است.</p>
+    {% endif %}
+    {% if page %}
+      <div class="dashboard-table-wrap" role="region" aria-label="جدول مشتریان" tabindex="0">
+        <table class="dashboard-table">
+          <thead><tr><th scope="col">ردیف</th><th scope="col">مشتری</th><th scope="col">شماره اشتراک</th><th scope="col">شماره همراه</th><th scope="col">دفعات خرید</th><th scope="col">مبلغ خالص (ریال)</th><th scope="col">آخرین خرید</th></tr></thead>
+          <tbody>
+            {% for row in page %}
+              <tr><td>{{ page.start_index|add:forloop.counter0|dashboard_digits }}</td><td>{{ row.name|default:"نام ثبت نشده" }}</td><td>{% if row.subscriptions %}<div class="dashboard-subscriptions" tabindex="0" role="group" aria-label="شماره‌های اشتراک"><bdi>{{ row.subscriptions|join:"، "|dashboard_digits }}</bdi></div>{% else %}—{% endif %}</td><td><bdi>{{ row.phone|dashboard_digits }}</bdi></td><td>{{ row.orders|intcomma|dashboard_digits }}</td><td>{{ row.net_amount|intcomma|dashboard_digits }}</td><td><bdi>{{ row.last_order|jalali_ui_date|dashboard_digits }}</bdi></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if page.has_other_pages %}
+        <nav class="dashboard-sales-pagination" aria-label="صفحات مشتریان">
+          {% if page.has_previous %}<a href="?{{ query }}&amp;page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+          <span>{{ page.number|dashboard_digits }} از {{ page.paginator.num_pages|dashboard_digits }}</span>
+          {% if page.has_next %}<a href="?{{ query }}&amp;page={{ page.next_page_number }}">بعدی</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% elif not filters.errors and not range_error %}
+      <p class="dashboard-muted">مشتری منطبق با این فیلترها یافت نشد.</p>
+    {% endif %}
+  </section>
+
+  {% if page or campaign_form.errors %}
+    <section class="dashboard-card" id="create-customer-campaign">
+      <h2>ساخت کمپین</h2>
+      <p class="dashboard-muted">همهٔ شماره‌های منطبق با فیلترها ذخیره می‌شوند، نه فقط صفحهٔ فعلی. در این مرحله پیامکی ارسال نمی‌شود.</p>
+      <form method="post" action="?{{ query }}" class="dashboard-range-form">
+        {% csrf_token %}
+        {{ campaign_form.non_field_errors }}
+        <div>{{ campaign_form.name.label_tag }}{{ campaign_form.name }}{{ campaign_form.name.errors }}</div>
+        <button class="btn btn-primary" type="submit">ذخیرهٔ فهرست و بررسی پیامک</button>
+      </form>
+    </section>
+  {% endif %}
+
+  <section class="dashboard-card" id="customer-campaign-history">
+    <h2>کمپین‌های ذخیره‌شده</h2>
+    {% if history %}
+      <div class="dashboard-table-wrap">
+        <table class="dashboard-table">
+          <thead><tr><th scope="col">کمپین</th><th scope="col">تاریخ ساخت</th><th scope="col">تعداد شماره</th><th scope="col">دانلود</th></tr></thead>
+          <tbody>
+            {% for campaign in history %}
+              <tr>
+                <td><a href="{% url 'bulk_sms_detail' campaign.batch_id %}">{{ campaign.batch.filename }}</a></td>
+                <td><bdi>{{ campaign.batch.created_at|jalali_ui_date|dashboard_digits }}</bdi></td>
+                <td>{{ campaign.size|intcomma|dashboard_digits }}</td>
+                <td><a href="{% url 'dashboard_campaign_phones' campaign.batch_id %}">اکسل شماره‌ها</a> · <a href="?{{ campaign.filter_query }}">فیلترهای ذخیره‌شده</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if history.has_other_pages %}
+        <nav class="dashboard-sales-pagination" aria-label="صفحات کمپین‌ها">
+          {% if history.has_previous %}<a href="?{{ query }}&amp;history={{ history.previous_page_number }}">قبلی</a>{% endif %}
+          <span>{{ history.number|dashboard_digits }} از {{ history.paginator.num_pages|dashboard_digits }}</span>
+          {% if history.has_next %}<a href="?{{ query }}&amp;history={{ history.next_page_number }}">بعدی</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="dashboard-muted">هنوز کمپینی ذخیره نشده است.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

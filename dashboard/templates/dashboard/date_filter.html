@@ -1,0 +1,17 @@
+<div class="dashboard-date-filter">
+  <nav class="dashboard-periods" aria-label="بازه‌های آماده">
+    {% for days, label in period_options %}
+      <a href="?days={{ days }}"{% if days == selected_period %} aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <form method="get" class="dashboard-range-form">
+    <label>از تاریخ شمسی
+      <input type="date" name="start_iso" value="{{ start_input }}" required>
+    </label>
+    <label>تا تاریخ شمسی
+      <input type="date" name="end_iso" value="{{ end_input }}" required>
+    </label>
+    <button class="btn btn-primary" type="submit">اعمال بازه</button>
+  </form>
+  {% if range_error %}<p role="alert">{{ range_error }}</p>{% endif %}
+</div>

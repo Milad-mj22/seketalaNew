@@ -9,6 +9,11 @@
       <i class="fas fa-times" aria-hidden="true"></i>
     </button>
   </div>
+  <div class="ui-nav-search" data-nav-search hidden>
+    <label class="visually-hidden" for="primary-nav-search">جست‌وجو در منو</label>
+    <i class="fas fa-search" aria-hidden="true"></i>
+    <input id="primary-nav-search" type="search" placeholder="جست‌وجو در منو" autocomplete="off">
+  </div>
   <nav aria-label="منوی اصلی">
     <ul class="ui-nav-list">
       {% for item in menu_items %}
@@ -49,5 +54,6 @@
         {% endwith %}
       {% endfor %}
     </ul>
+    <p class="ui-nav-empty" data-nav-empty hidden role="status">گزینه‌ای با این نام پیدا نشد.</p>
   </nav>
 </aside>

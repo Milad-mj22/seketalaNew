@@ -36,11 +36,11 @@ class RegisterForm(UserCreationForm):
                                                            'class': 'form-control',
                                                            }))
     CHOICES = (('Option 1', 'Option 1'),('Option 2', 'Option 2'),)
-    jobs_list = jobs.objects.values_list('id','name')
-    # #print(a)
-    job_position = forms.ChoiceField(choices=jobs_list,required=True,
-                                     widget=forms.Select(attrs={'class':'form-control'}))
-
+    job_position = forms.ChoiceField(
+        choices=lambda: jobs.objects.values_list('id', 'name'),
+        required=True,
+        widget=forms.Select(attrs={'class': 'form-control'}),
+    )
 
     password1 = forms.CharField(max_length=50,
                                 required=True,
@@ -173,10 +173,9 @@ class PostForm_tinymce(forms.ModelForm):
 
 
 class PostForm_add_material(forms.ModelForm):
-    choice = mother_material.objects.values_list('id', 'name')
 
     mother_material = forms.ChoiceField(
-        choices=choice,
+        choices=lambda: mother_material.objects.values_list('id', 'name'),
         required=True,
         label="ماده اولیه مادر",
         widget=forms.Select(attrs={'class': 'form-control'})

@@ -1,8 +1,9 @@
 {% load humanize %}
+{% load dashboard_numbers %}
 <section class="dashboard-card">
   <div class="dashboard-section-heading">
     <h3>
-      {% if show_sales_contacts %}<a href="{% url 'dashboard_sales_ranking' slug %}?days={{ selected_period }}&amp;sales_period={{ sales.period }}">{{ title }}</a>{% else %}{{ title }}{% endif %}
+      {% if show_sales_contacts %}<a href="{% url 'dashboard_sales_ranking' slug %}?{{ range_query }}">{{ title }}</a>{% else %}{{ title }}{% endif %}
     </h3>
   </div>
   {% if rows %}
@@ -12,9 +13,9 @@
         <tbody>
           {% for buyer in rows %}
             <tr>
-              <td>{{ buyer.name|default:"نام ثبت نشده" }} <small class="dashboard-muted"><bdi>{% if show_sales_contacts %}{{ buyer.phone }}{% else %}•••{{ buyer.phone_hint }}{% endif %}</bdi></small></td>
-              <td>{{ buyer.orders|intcomma }}</td>
-              <td>{{ buyer.amount|intcomma }}</td>
+              <td>{{ buyer.name|default:"نام ثبت نشده" }} <small class="dashboard-muted"><bdi>{% if show_sales_contacts %}{{ buyer.phone|dashboard_digits }}{% else %}•••{{ buyer.phone_hint|dashboard_digits }}{% endif %}</bdi></small></td>
+              <td>{{ buyer.orders|intcomma|dashboard_digits }}</td>
+              <td>{{ buyer.amount|intcomma|dashboard_digits }}</td>
             </tr>
           {% endfor %}
         </tbody>

@@ -1,3 +1,4 @@
+from users.decorators import TOOLS_JOBS, has_job
 from collections import defaultdict
 from datetime import datetime, timedelta
 import random
@@ -526,11 +527,14 @@ class NightlyFormListView(ListView):
         today = timezone.now().date()
         context['start_date'] = start_date.strftime('%Y-%m-%d')
         context['end_date'] = end_date.strftime('%Y-%m-%d')
+        context['filter_start'] = start_date
+        context['filter_end'] = end_date
         context['today'] = today.strftime('%Y-%m-%d')
         context['default_start'] = (today - timedelta(days=29)).strftime('%Y-%m-%d')
         context['today_7'] = (today - timedelta(days=6)).strftime('%Y-%m-%d')
         context['today_90'] = (today - timedelta(days=89)).strftime('%Y-%m-%d')
-        context['total_count'] = self.get_queryset().count()
+        context['total_count'] = context['paginator'].count
+        context['show_nightly_analysis'] = has_job(self.request.user, TOOLS_JOBS)
         return context
 
     

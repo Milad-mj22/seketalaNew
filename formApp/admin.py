@@ -1,6 +1,6 @@
-from django.contrib import admin
+﻿from django.contrib import admin
 
-from formApp.models import CustomForm, FormField, FormSubmission, FormSubmissionData, NightlyFormModel
+from formApp.models import CustomForm, FormField, FormSubmission, FormSubmissionData, NightlyDemandEvent, NightlyFormModel
 
 # Register your models here.
 
@@ -46,3 +46,7 @@ class NightlyFormModelAdmin(admin.ModelAdmin):
             obj.voice_note.url
         )
     voice_download.short_description = _("دانلود ویس")
+@admin.register(NightlyDemandEvent)
+class NightlyDemandEventAdmin(admin.ModelAdmin):
+    list_display = ('date', 'title', 'adjustment_percent')
+    ordering = ('-date',)

@@ -5,7 +5,9 @@ from django.contrib.auth.decorators import login_required
 from django.utils.timezone import now, timedelta
 from django.views.decorators.cache import never_cache
 
+from users.decorators import TOOLS_JOBS, has_job
 from users.models import BuyerActivity
+from .date_range import dashboard_range
 from .overview import overview_context
 from .sales import sales_context
 from .sales_views import can_view_sales_contacts
@@ -14,9 +16,11 @@ from .sales_views import can_view_sales_contacts
 @login_required
 @never_cache
 def mian_dashboard(request):
-    context = overview_context(request.GET.get('days'), request.user.pk)
-    context['sales'] = sales_context(request.GET.get('sales_period'))
+    date_filter = dashboard_range(request.GET)
+    context = overview_context(None, request.user.pk, date_filter=date_filter)
+    context['sales'] = sales_context(date_filter['legacy_sales_period'], date_filter['sales_date_range'])
     context['show_sales_contacts'] = can_view_sales_contacts(request.user)
+    context['show_customer_campaigns'] = has_job(request.user, TOOLS_JOBS)
     return render(request, 'dashboard.html', context)
 
 

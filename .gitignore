@@ -23,5 +23,11 @@ models/
 
 db.sqlite3
 
+tmp/
+*.pptx
+*.mp4
 
 ffmpeg/
+
+seketala-3d-characters/
+seketala-realistic-video/
